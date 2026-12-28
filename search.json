@@ -1,0 +1,263 @@
+[
+  {
+    "objectID": "open-ended/index.html",
+    "href": "open-ended/index.html",
+    "title": "Open-ended experiments",
+    "section": "",
+    "text": "Open-Ended Compulsory for continuous internal evaluation. Not part of the end-semester examination.",
+    "crumbs": [
+      "Open-ended",
+      "Open-ended experiments"
+    ]
+  },
+  {
+    "objectID": "open-ended/index.html#group-rules",
+    "href": "open-ended/index.html#group-rules",
+    "title": "Open-ended experiments",
+    "section": "Group rules",
+    "text": "Group rules\n\nWork in a group of 2 or 3.\nNo two groups may do the same experiment. Register your topic with the instructor first. If two groups want the same tool, each must agree a clearly different aim.\nEvery member submits an individual lab manual record and states their own contribution.\nGet your plan approved before you run anything: target addresses, tools, and how you will undo your changes.",
+    "crumbs": [
+      "Open-ended",
+      "Open-ended experiments"
+    ]
+  },
+  {
+    "objectID": "open-ended/index.html#suggested-topics",
+    "href": "open-ended/index.html#suggested-topics",
+    "title": "Open-ended experiments",
+    "section": "Suggested topics",
+    "text": "Suggested topics\n\n\n\n\n\n\n\n\n\n\n#\nTopic\nIn plain words\nPossible tools\nA measurable aim could be\n\n\n\n\n1\nIntrusion detection system (IDS)\nA program that watches traffic and raises an alert when it matches a rule\nSuricata, Snort\nWrite one rule, trigger it from the workstation, and show the alert\n\n\n2\nIP packet crafting\nBuilding a network message field by field instead of letting the system do it\nScapy\nSend a packet with chosen field values and confirm them in Wireshark\n\n\n3\nPing and ping sweep without Nmap\nFinding which lab machines are switched on, using other tools\nfping, arp-scan, a shell loop\nCompare the results and speed of two tools on the lab subnet\n\n\n4\nIP logger\nRecording which addresses connect to a service you run\nApache logs, nftables logging, a short script\nLog connections to the target’s web server and summarise them by address\n\n\n\n\n\n\n\n\n\nWarningExtra care for topics 2 and 4\n\n\n\nPacket crafting: use only lab addresses, for the source as well as the destination, and send small numbers of packets.\nIP logger: log only connections to your own lab server, from lab machines. Do not send tracking links to people. An IP address can be personal data.",
+    "crumbs": [
+      "Open-ended",
+      "Open-ended experiments"
+    ]
+  },
+  {
+    "objectID": "open-ended/index.html#topic-register",
+    "href": "open-ended/index.html#topic-register",
+    "title": "Open-ended experiments",
+    "section": "Topic register",
+    "text": "Topic register\nThe instructor fills this in as groups register.\n\n\n\nGroup\nMembers\nTopic and aim\nApproved\n\n\n\n\n1\n\n\n\n\n\n2\n\n\n\n\n\n3",
+    "crumbs": [
+      "Open-ended",
+      "Open-ended experiments"
+    ]
+  },
+  {
+    "objectID": "open-ended/index.html#lab-manual-record",
+    "href": "open-ended/index.html#lab-manual-record",
+    "title": "Open-ended experiments",
+    "section": "Lab Manual Record",
+    "text": "Lab Manual Record\nThis is the same five-section skeleton as every other experiment. Detailed instructions for each topic will be added later.\n\n1. Experiment Title\nTopic name, “Open-Ended Experiment”, group number and members.\n\n\n2. Aim\nTo [build / send / compare / record] … using [tool] on [lab addresses], and verify it by [evidence].\n\n\n3. Procedure\n\nState the scope: machines, addresses and approval.\nNote the original settings so you can undo your changes.\nInstall and configure the tool.\nRun the test.\nCheck the result with a second, independent tool.\nUndo your changes.\n\n\n\n4. Sample Input & Expected Outputs\n\n\n\nStep\nInput\nExpected output\nActual output\nMatch?\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\nWarningRecord your actual output\n\n\n\nThe outputs here are samples, shortened and cleaned up. Yours will differ in addresses, versions, times and counts. Write your actual observed output on the left page of your manual, facing this record, and explain any difference that matters.\n\n\n\n\n5. Result\n3 to 5 sentences answering the Aim. See the Result rubric.\nYour Result Checklist\n\nPass or fail against each part of the Aim\nThe key observed artifact, such as an alert, packet, host list or log line\nOne deviation or limitation\nMy own contribution to the group",
+    "crumbs": [
+      "Open-ended",
+      "Open-ended experiments"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "",
+    "text": "ImportantEthics, lab safety and legal scope: read this first\n\n\n\nEthical hacking means testing a system with its owner’s permission, so that it can be made safer. The same command is a lab exercise on your own machine and may be a crime on someone else’s.\n\nOnly use your own lab machine and the target your instructor assigns, on the lab network 192.168.56.0/24.\nNever scan, capture traffic from, guess passwords on, or connect to a network or account without authorisation. This includes the college network, hostel Wi-Fi, a friend’s phone and public websites.\nStop and tell your instructor if you reach a machine or see data you did not expect.\nDo not keep or share other people’s data: no passwords, messages, or network names and addresses that are not yours.\n\nIf you are not sure you have permission, you do not have it. The full rules are in Legal scope and lab rules.",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#where-to-begin",
+    "href": "index.html#where-to-begin",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "Where to begin",
+    "text": "Where to begin\nYou need no earlier knowledge of networking, Linux or security. Each term is explained when it first appears.\n\nLearn about your machine and the assigned target on the lab network.\nRead the Lab manual guide and copy the blank record sheet.\nNew to the Linux terminal? Warm up with Experiment 0, then start Experiment 1.\n\nEvery experiment page has two parts that look different on purpose:\n\n\n\n\n\n\n\n\nPart\nWhat it is for\nGoes in your manual?\n\n\n\n\nPart A: Pre-Lab Tutorial & Warmup (blue, dashed border)\nLearning the ideas before the lab\nNo\n\n\nPart B: Lab Manual Record (brown, solid border)\nThe five sections you must record\nYes, in your own words with your own output",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#experiments-and-release-status",
+    "href": "index.html#experiments-and-release-status",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "Experiments and release status",
+    "text": "Experiments and release status\nExperiments open in four waves. A title you cannot click is still locked.\n\n\n\nExp\nTitle\nPeriods\nStatus\n\n\n\n\n\nWave 1 · network commands and malware countermeasures\n\n\n\n\n0\nBasic Linux commands (primer)\n–\nPublished\n\n\n1\nIPv4 & network commands\n3\nPublished\n\n\n2\nAntivirus &amp; OS patching\n3\nUpcoming\n\n\n3\nUsers &amp; strong passwords\n3\nUpcoming\n\n\n\nWave 2 · footprinting and port scanning\n\n\n\n\n4\nFootprinting with WHOIS &amp; DNS\n3\nUpcoming\n\n\n5\nPort scanning with Nmap\n4\nUpcoming\n\n\n6\nHost discovery &amp; ping sweeps\n3\nUpcoming\n\n\n–\nLab Exam I\n1.5\nExam Checkpoint\n\n\n\nWave 3 · password auditing and firewall\n\n\n\n\n7\nPassword auditing &amp; defences\n3\nUpcoming\n\n\n8\nTraffic analysis with Wireshark\n4\nUpcoming\n\n\n9\nHost firewall, verified with Wireshark\n4\nUpcoming\n\n\n\nWave 4 · wireless network and hardening\n\n\n\n\n10\nSecure Wi-Fi &amp; lawful survey\n3\nUpcoming\n\n\n11\nWireless MAC filtering\n3\nUpcoming\n\n\n12\nNetwork hardening capstone\n3\nUpcoming\n\n\n–\nLab Exam II\n1.5\nExam Checkpoint\n\n\n\nGroup work\n\n\n\n\n–\nOpen-ended experiments\n3\nOpen-Ended\n\n\n\nWhat the badges mean: Published open now · Upcoming opens in a later wave · Exam Checkpoint assessment point · Open-Ended group project.",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#the-lab-machines",
+    "href": "index.html#the-lab-machines",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "The lab machines",
+    "text": "The lab machines\nYou work at your own dedicated lab machine. Some experiments also need a target: a second machine on the lab network that your instructor assigns for the day. Your instructor prepares the target with the services an experiment needs, such as a remote-login service (SSH) and a web server.\n\n\n\n\n\n\n\n\nRole\nExample address\nUsed for\n\n\n\n\nYour machine (shown as [workstation])\n192.168.56.10\nWhere you type most commands\n\n\nTarget (shown as [target])\n192.168.56.20\nThe assigned machine you are allowed to test\n\n\nLab network\n192.168.56.0/24\nThe private lab LAN\n\n\n\nIn every experiment, [workstation] means your own machine and [target] means the assigned target. The examples use the subnet 192.168.56.0/24; if your lab uses other addresses, write yours in your manual and use them instead. Each experiment lists the extra tools it needs and installs them.\n\n\n\n\n\n\nWarningOnly the machine you are given\n\n\n\nTest only your own machine and the target you were assigned today. A classmate’s machine you were not assigned is out of scope, just like any outside network.",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#legal-scope",
+    "href": "index.html#legal-scope",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "Legal scope and lab rules",
+    "text": "Legal scope and lab rules\nAuthorisation means that the owner of a system has agreed, before you start, to what you will test, how, and when. This course gives you authorisation for your own lab machine and for the target your instructor assigns. It gives you nothing else.\n\n\n\n\n\n\n\nAllowed\nNot allowed\n\n\n\n\nScanning your machine and the assigned target\nScanning the college, hostel, home-provider or any public network\n\n\nCapturing traffic on the lab network\nCapturing other people’s traffic on shared Wi-Fi\n\n\nAuditing sample passwords you made for the lab\nGuessing or testing real passwords, including a friend’s “for fun”\n\n\nNoting the lab access point’s signal\nJoining, or trying the password of, any other network\n\n\nWHOIS and DNS lookups for the domains named in Experiment 4\nCollecting personal details about real people\n\n\n\nUnauthorised access is an offence in most countries. In India, for example, Sections 43 and 66 of the Information Technology Act, 2000 cover unauthorised access to computers. College rules apply as well. This course is guidance for the lab, not legal advice.\nBefore every session\n\nThe machine I am testing is the target assigned for today’s experiment\nI am on the lab network, not the college network\nI have noted the original settings so I can undo my changes\nI know who to call if something unexpected happens\n\nAfter every session\n\nI have undone the changes listed in the clean-up step\nI have removed other people’s names and addresses from my notes and screenshots",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#course-outcomes",
+    "href": "index.html#course-outcomes",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "Course outcomes",
+    "text": "Course outcomes\n\n\n\n\n\n\n\n\nOutcome\nBy the end you can\nPeriods\n\n\n\n\nCO1\nExperiment with network commands and suggest countermeasures for malware\n9\n\n\nCO2\nUse different tools for footprinting and port scanning\n10\n\n\nCO3\nUse tools for password auditing and a software firewall\n11\n\n\nCO4\nConstruct a wireless network system with MAC filtering\n12\n\n\n\nLab exams\n3",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#notes-on-the-syllabus-wording",
+    "href": "index.html#notes-on-the-syllabus-wording",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "Notes on the syllabus wording",
+    "text": "Notes on the syllabus wording\n\nLinux names. The syllabus lists tracert and netstat. On Linux, tracert is called traceroute or tracepath, and ss has replaced netstat. Experiment 1 covers both.\n“Construct a software firewall using wireshark”. Wireshark shows traffic; it cannot block it. Experiment 9 builds the firewall with Linux tools and uses Wireshark to prove that it works.",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "index.html#books",
+    "href": "index.html#books",
+    "title": "6158 · Ethical Hacking Lab",
+    "section": "Books",
+    "text": "Books\n\nT1: Michael T. Simpson, Kent Backman, James Corley, Hands-On Ethical Hacking and Network Defense, 2nd edition\nR1: W. Stallings, Data and Computer Communications\nR2: W. Stallings, Cryptography and Network Security: Principles and Practice",
+    "crumbs": [
+      "Course home"
+    ]
+  },
+  {
+    "objectID": "experiments/exp-01.html",
+    "href": "experiments/exp-01.html",
+    "title": "Exp 01 · IPv4 & network commands",
+    "section": "",
+    "text": "Published Wave 1 (CO1) · 3 periods\nThis experiment also sends a few ordinary ping and traceroute messages to example.com, a domain reserved for examples like this one. That is normal use, not scanning.",
+    "crumbs": [
+      "Wave 1 · Networks & defence",
+      "Exp 01 · IPv4 & network commands"
+    ]
+  },
+  {
+    "objectID": "experiments/exp-01.html#part-a-pre-lab-tutorial-warmup",
+    "href": "experiments/exp-01.html#part-a-pre-lab-tutorial-warmup",
+    "title": "Exp 01 · IPv4 & network commands",
+    "section": "Part A: Pre-Lab Tutorial & Warmup",
+    "text": "Part A: Pre-Lab Tutorial & Warmup\nA network is a set of computers that can send each other messages. Each message is cut into small pieces called packets. To deliver a packet, the network needs an address for the sender and one for the receiver.\n\n\n\n\n\n\n\n\nWord\nMeaning\nThink of it as\n\n\n\n\nIPv4 address\nFour numbers from 0 to 255, such as 192.168.56.10\nA house address\n\n\nPrefix (/24)\nHow many bits at the start of the address name the network. The rest name the machine\nThe street name part\n\n\nInterface\nA network connection on a computer, such as enp0s8\nA door of the house\n\n\nDefault gateway\nThe router that receives every packet meant for another network\nThe local post office\n\n\nDNS server\nTurns a name such as example.com into an IP address\nA phone directory\n\n\nPort\nA number that identifies one program on a machine. Web servers usually use 80\nA room in the house\n\n\nHop\nOne router passed on the way to the destination\nOne sorting office\n\n\n\nHow /24 works. An IPv4 address has 32 bits, 8 for each number. /24 means the first 24 bits, which are the first three numbers, name the network:\n\n\n\n\nNetwork part\nMachine part\n\n\n\n\n192.168.56.10/24\n192.168.56\n10\n\n\n192.168.56.20/24\n192.168.56\n20\n\n\n\nThe network parts match, so these two machines talk directly. If they did not match, the packet would go to the default gateway. A /24 has 256 addresses. The first (.0) names the network and the last (.255) means “everyone”, which leaves 254 for machines.\nPrivate addresses. Ranges such as 192.168.0.0/16 and 10.0.0.0/8 are reserved for private networks (the rule is called RFC 1918). They are never used on the public internet, so they are right for a lab.\nWhat ping does. It sends a small “are you there?” message using ICMP, the protocol that carries network control messages, and waits for the reply.\nWhat traceroute does. Each packet carries a TTL (time to live), a counter that every router reduces by one. The router that brings it to zero throws the packet away and reports back. traceroute sends packets with TTL 1, then 2, then 3, so each router on the path reveals itself.\n\nCommand cheat sheet\nWe use the classic, simple commands from the net-tools package. Each one does a single job.\n\n\n\nTask\nLinux command\nWindows equivalent\n\n\n\n\nShow addresses\nifconfig\nipconfig\n\n\nShow the gateway\nroute -n\nroute print\n\n\nShow the DNS server\ncat /etc/resolv.conf\nipconfig /all\n\n\nTest that a machine answers\nping -c 4 ADDRESS\nping ADDRESS\n\n\nShow listening programs\nnetstat -tulpn\nnetstat -ano\n\n\nShow the path\ntraceroute NAME\ntracert NAME\n\n\n\nIn netstat -tulpn: t = TCP, u = UDP, l = listening (waiting for a connection), p = the program, n = numbers instead of names. TCP sets up a connection and checks delivery. UDP sends without checking.\n\n\n\n\n\n\nNoteNetmask and /24 are the same idea\n\n\n\nifconfig shows the network size as a netmask, such as 255.255.255.0. That is the same as the /24 you met above: both say “the first three numbers are the network”. 255.255.255.0 = /24.\n\n\n\n\n\n\n\n\nImportantifconfig does not show the gateway\n\n\n\nA common question: can ifconfig show the default gateway? No. ifconfig shows each interface’s address, netmask and broadcast — nothing about the gateway. The gateway lives in a separate list, the routing table, which you read with route -n (or the equivalent netstat -rn). The broadcast address in ifconfig output, such as 192.168.56.255, is not the gateway. Two commands, two jobs: ifconfig for addresses, route -n for the gateway.\n\n\n\n\nSafe practice\n127.0.0.1 is the loopback address. It always means “this computer”, so nothing leaves your machine.\nFirst watch how ping works when you do not limit it:\nping 127.0.0.1\n\nping 127.0.0.1 — keeps sending one message every second and printing the reply, without stopping. Watch a few replies, then press Ctrl+C to stop it. On stopping, it prints a summary (how many were sent and received).\n\nNow run the limited version:\nping -c 2 127.0.0.1\n\nping -c 2 127.0.0.1 — the same test, but -c 2 stops it on its own after 2 messages, so you do not need Ctrl+C.\n\nThen look at the loopback address itself:\nifconfig lo\n\nifconfig lo — shows the address of the loopback interface lo only.\n\n\n\nPractice\nTry these on your own machine before the lab. They only read information or touch the loopback, so they are safe to repeat as often as you like. Run each command, then answer the question about what you see.\n\n\n\n\n\n\nNote✏️ Practice tasks\n\n\n\n\nRun:\nifconfig\nHow many interfaces have an inet line? Which one is the loopback, and how can you tell?\nFrom the same ifconfig output, write down your interface name, its IPv4 address and its netmask. Is the netmask 255.255.255.0?\nRun:\nroute -n\nWhich line is the default route, and what is its gateway address?\nLook again at the ifconfig output from task 1: does the gateway appear anywhere in it?\nRun:\ncat /etc/resolv.conf\nWhat is on the nameserver line? If it is 127.0.0.53, is that the real DNS server?\nReplace YOUR_IP with your own address and YOUR_GATEWAY with your gateway, then run:\nping -c 3 YOUR_IP\nping -c 3 YOUR_GATEWAY\nWhich round-trip time is smaller, and why?\nRun the next command, watch a few replies, then stop it with Ctrl+C:\nping 127.0.0.1\nWhat does the summary line, printed after Ctrl+C, tell you?\nA /24 network has 256 addresses, two of them reserved. How many are left for machines?\n\n\n\n\n\n\n\n\n\nNoteWhat you should see\n\n\n\n\n\n\nUsually two or three. The loopback is lo, with inet 127.0.0.1; it is always present and always means “this computer”.\nYours will differ from the examples. 255.255.255.0 means /24 — the first three numbers are the network.\nThe default route is the line whose Destination is 0.0.0.0, marked UG; the gateway is its Gateway column (for example 10.0.2.2).\nNo. ifconfig never shows the gateway. That is what route -n is for.\nIf it shows 127.0.0.53, that is a small resolver on your own machine, not the real DNS server. resolvectl status shows the real one behind it.\nYour own address usually replies fastest, because the packet never leaves the machine; the gateway is one hop away, so slightly slower. Both times are tiny on a LAN.\nThe summary shows how many packets were transmitted and received and the packet loss. Ctrl+C stops ping and prints that summary.\n\n\n\n\n\n\n\n\n\nQuick self-check\n\nAre 192.168.56.10/24 and 192.168.57.10/24 on the same network?\nping 192.168.56.20 works but ping example.com says Temporary failure in name resolution. What should you check first?\nWhat does -c 4 do in ping -c 4?\n\n\n\n\n\n\n\nNoteAnswers\n\n\n\n\n\n\nNo. Their network parts are 192.168.56 and 192.168.57. Traffic between them needs a router.\nThe DNS server setting. The name could not be turned into an address.\nIt stops after 4 messages. Without it, Linux ping continues until you press Ctrl+C.",
+    "crumbs": [
+      "Wave 1 · Networks & defence",
+      "Exp 01 · IPv4 & network commands"
+    ]
+  },
+  {
+    "objectID": "experiments/exp-01.html#part-b-lab-manual-record",
+    "href": "experiments/exp-01.html#part-b-lab-manual-record",
+    "title": "Exp 01 · IPv4 & network commands",
+    "section": "Part B: Lab Manual Record",
+    "text": "Part B: Lab Manual Record\n\n\n\n\n\n\nThis part goes in your manual, following the Lab manual guide. Write the procedure as the steps you carried out, with your own machine names and addresses.\n\n\n\n\n1. Experiment Title\nExperiment 1: IPv4 configuration, gateway, DNS and basic network commands on Linux\nDate: ________________\n\n\n2. Aim\nTo identify and temporarily change the IPv4 configuration of a Linux machine, and to verify connectivity, listening services and network path using the classic tools ifconfig, route, netstat, ping and traceroute.\n\n\n3. Machine Settings\n\n\n\nSetting\nValue (fill in)\n\n\n\n\nYour machine IP\n\n\n\nTarget machine IP\n\n\n\nOperating system & tool versions\n\n\n\n\n\n\n4. Procedure\n\n[workstation] Install the tools these steps use. Your machine and the assigned target must both be on.\n\nRefresh the list of available software:\n\nsudo apt update\n\nInstall the network tools used below (-y answers “yes” for you):\n\nsudo apt install -y net-tools traceroute\nFill in from your output\n\nBoth commands finished without an error (yes / no): _________\n\n[workstation] Look at the current addresses, and find your lab interface.\nifconfig\n\nifconfig — lists every network interface and the address on it. Each interface is a block that starts with its name (such as enp0s8:), and the inet line below holds its IPv4 address and netmask.\n\nFind the block whose inet line is your lab address — the IPv4 address your instructor assigned to this machine. It is not 127.0.0.1, which is the loopback lo. This page uses 192.168.56.10 in its examples, but your address will be different (it may start 192.168., 10. or 172.), so always read your own. The name at the top of that block is your interface name — often enp0s8, but it may be eth0, ens33 or another name. Write both your address and your interface name in your manual.\n\n\n\n\n\n\nWarningUse your own values, not the examples\n\n\n\nWherever this page shows an example interface (enp0s8) or an example address (anything starting 192.168.56.), type your own instead — your interface name from this step, and the matching address on your own lab network.\n\n\nFill in from your output\n\nMy interface name: _________\nMy IPv4 address (inet): _________\nMy netmask: _________\n\n[workstation] Find the default gateway and the DNS server.\n\nShow the routing table with numbers (-n), not names. The gateway is the Gateway column on the line whose Destination is 0.0.0.0 (the “everything else” route, marked UG). The command netstat -rn prints the same table, and ifconfig cannot show this — the gateway is only in the routing table:\n\nroute -n\n\nShow the file that lists the DNS server, on a line starting nameserver:\n\ncat /etc/resolv.conf\n\n\n\n\n\n\nNoteIf the nameserver is 127.0.0.53\n\n\n\nOn Ubuntu, /etc/resolv.conf often shows nameserver 127.0.0.53 — a small resolver running on your own machine that forwards to the real server. To see the real DNS server behind it, run resolvectl status and read Current DNS Server.\n\n\nFill in from your output\n\nMy default gateway (Gateway on the 0.0.0.0 line): _________\nMy DNS server (nameserver): _________\n\n[workstation] Add a second, temporary address to your lab interface, check it, then remove it. Use a spare address on your own lab network that no other machine is using (ask your instructor if unsure); the page shows 192.168.56.110 only as an example. The name enp0s8:0 is a second label on the same interface, so it can hold a second address.\n\nAdd the address 192.168.56.110 with a /24 netmask, and turn the label on:\n\nsudo ifconfig enp0s8:0 192.168.56.110 netmask 255.255.255.0 up\n\nShow the new label, to confirm the address is there:\n\nifconfig enp0s8:0\n\nTurn the label off, which removes the address:\n\nsudo ifconfig enp0s8:0 down\nA change made with ifconfig is lost at restart. Permanent settings are in /etc/netplan/.\nFill in from your output\n\nTemporary address shown by ifconfig enp0s8:0: _________\nAddress gone after the down command (yes / no): _________\n\n[workstation] Test connectivity from nearest to farthest. The first one that fails tells you where the problem is.\n\nThe loopback — your own machine’s network software:\n\nping -c 3 127.0.0.1\n\nYour own lab address:\n\nping -c 3 192.168.56.10\n\nThe target machine on the same network:\n\nping -c 3 192.168.56.20\n\nA machine on the internet, by name — this also tests that DNS works:\n\nping -c 3 example.com\nFill in from your output (received count and packet loss %)\n\n\nLoopback 127.0.0.1: _________ received, _________ % loss\n\n\nMy own address: _________ received, _________ % loss\n\n\nTarget machine: _________ received, _________ % loss\n\n\nexample.com by name: _________ received, _________ % loss\n\n\n[target] List the programs that are waiting for connections.\nsudo netstat -tulpn\n\nsudo netstat -tulpn — lists the listening services: TCP (t) and UDP (u), listening only (l), with the program (p) and numeric ports (n). If netstat is not found, run sudo apt install -y net-tools.\n\nFill in from your output\n\nListening ports I saw (for example 22, 80): _________\nThe program behind port 22 / port 80: _________\n\n[workstation] Trace the path to the target and to a distant machine.\n\nThe path to the target. Both machines share the network, so this is one hop:\n\ntraceroute 192.168.56.20\n\nThe path to a distant machine — one line per router (hop) on the way:\n\ntraceroute example.com\nFill in from your output\n\nNumber of hops to the target: _________\nNumber of hops to example.com: _________\n\n[workstation] See what the gateway does by removing it and then putting it back. Do (a) to (e) in order, without a long pause — between (b) and (d) your machine has no gateway. 8.8.8.8 is a public test address. Replace 10.0.2.2 with the gateway you found in step 3.\n\nWith the gateway in place, a machine outside the lab replies:\n\nping -c 2 8.8.8.8\n\nRemove the default route (the gateway):\n\nsudo route del default\n\nTry again — now it fails with Network is unreachable, because packets have no way out:\n\nping -c 2 8.8.8.8\n\nAdd the gateway back:\n\nsudo route add default gw 10.0.2.2\n\nThe replies arrive again, which proves the gateway is restored:\n\nping -c 2 8.8.8.8\nFill in from your output\n\n\nPing before removing the gateway — reached 8.8.8.8 (yes / no): _________\n\n\nPing after removing the gateway (message seen): _________\n\n\nPing after restoring the gateway — reached again (yes / no): _________\n\n\n\n\n\n\n\n\n\n\nIf this happens\nCheck\n\n\n\n\nenp0s8: error fetching interface information: Device not found\nYour interface has another name. Look at step 2\n\n\nDestination Host Unreachable for the target\nThe target is off or has no address. Run ifconfig on it\n\n\ntraceroute shows * * *\nA router on the path does not reply. This is common and is not always a fault\n\n\nNo internet after step 8\nRe-run sudo route add default gw &lt;your-gateway&gt;, or restart the machine\n\n\n\n\n\n5. Sample Input & Expected Outputs\n\n\n\n\n\n\n\n\nStep\nInput\nExpected output\n\n\n\n\n2\nifconfig\nenp0s8 block with inet 192.168.56.10  netmask 255.255.255.0\n\n\n3\nroute -n, cat /etc/resolv.conf\nGateway 10.0.2.2 on the 0.0.0.0 line; a nameserver line\n\n\n4\nifconfig enp0s8:0 …, then down\n192.168.56.110 appears, then disappears\n\n\n5\nping -c 3 192.168.56.20\n3 received, 0% packet loss\n\n\n6\nsudo netstat -tulpn on the target\nPorts 22 (SSH) and 80 (web) in state LISTEN\n\n\n7\ntraceroute 192.168.56.20\nOne hop, because both machines share a network\n\n\n8\nsudo route del default, ping 8.8.8.8\nNetwork is unreachable, then reachable again after restoring\n\n\n\nStep 2 (the RX/TX statistic lines of ifconfig are removed to save space)\n$ ifconfig\nenp0s3: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500\n        inet 10.0.2.15  netmask 255.255.255.0  broadcast 10.0.2.255\n        ether 08:00:27:ab:cd:01  txqueuelen 1000  (Ethernet)\nenp0s8: flags=4163&lt;UP,BROADCAST,RUNNING,MULTICAST&gt;  mtu 1500\n        inet 192.168.56.10  netmask 255.255.255.0  broadcast 192.168.56.255\n        ether 08:00:27:ab:cd:02  txqueuelen 1000  (Ethernet)\nlo: flags=73&lt;UP,LOOPBACK,RUNNING&gt;  mtu 65536\n        inet 127.0.0.1  netmask 255.0.0.0\nStep 3\n$ route -n\nKernel IP routing table\nDestination     Gateway         Genmask         Flags Metric Ref    Use Iface\n0.0.0.0         10.0.2.2        0.0.0.0         UG    100    0        0 enp0s3\n10.0.2.0        0.0.0.0         255.255.255.0   U     100    0        0 enp0s3\n192.168.56.0    0.0.0.0         255.255.255.0   U     0      0        0 enp0s8\n\n$ cat /etc/resolv.conf\nnameserver 127.0.0.53\nsearch lab.local\nStep 5\n$ ping -c 3 192.168.56.20\nPING 192.168.56.20 (192.168.56.20) 56(84) bytes of data.\n64 bytes from 192.168.56.20: icmp_seq=1 ttl=64 time=0.512 ms\n64 bytes from 192.168.56.20: icmp_seq=2 ttl=64 time=0.447 ms\n64 bytes from 192.168.56.20: icmp_seq=3 ttl=64 time=0.461 ms\n\n--- 192.168.56.20 ping statistics ---\n3 packets transmitted, 3 received, 0% packet loss, time 2041ms\nrtt min/avg/max/mdev = 0.447/0.473/0.512/0.028 ms\nStep 6 (columns shortened)\n$ sudo netstat -tulpn\nActive Internet connections (only servers)\nProto Recv-Q Send-Q Local Address      Foreign Address  State   PID/Program name\ntcp        0      0 0.0.0.0:22         0.0.0.0:*        LISTEN  1034/sshd\ntcp        0      0 0.0.0.0:80         0.0.0.0:*        LISTEN  988/apache2\nudp        0      0 127.0.0.53:53      0.0.0.0:*                612/systemd-resolve\nStep 7\n$ traceroute 192.168.56.20\ntraceroute to 192.168.56.20 (192.168.56.20), 30 hops max, 60 byte packets\n 1  192.168.56.20 (192.168.56.20)  0.488 ms  0.431 ms  0.412 ms\nStep 8\n$ ping -c 2 8.8.8.8\nPING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=18.4 ms\n64 bytes from 8.8.8.8: icmp_seq=2 ttl=115 time=18.1 ms\n\n$ sudo route del default\n$ ping -c 2 8.8.8.8\nconnect: Network is unreachable\n\n$ sudo route add default gw 10.0.2.2\n$ ping -c 2 8.8.8.8\n64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=18.2 ms\n\n\n\n\n\n\nWarningRecord your actual output\n\n\n\nThe outputs here are samples, shortened and cleaned up. Yours will differ in addresses, versions, times and counts. Write your actual observed output on the left page of your manual, facing this record, and explain any difference that matters.\n\n\n\n\n6. Result\nModel result. The IPv4 address, default gateway and DNS server of the workstation were identified, and a temporary address was added and removed successfully. The target 192.168.56.20 answered 3 of 3 pings with 0% loss and was one hop away, which confirms that both machines are on the same /24 network. Ports 22 and 80 were listening on the target. When the default route was removed, addresses outside the lab became unreachable, which shows the purpose of the gateway. The path to example.com could not be fully seen because some routers did not reply.\nYour Result Checklist\n\nPass or fail for each of: configuration, ping, listening ports, path, gateway test\nKey artifact: your address, gateway and DNS server, and the packet loss figure\nDeviation or limitation: for example, a different interface name or hops that showed * * *\nThe default gateway is restored",
+    "crumbs": [
+      "Wave 1 · Networks & defence",
+      "Exp 01 · IPv4 & network commands"
+    ]
+  },
+  {
+    "objectID": "experiments/exp-00.html",
+    "href": "experiments/exp-00.html",
+    "title": "Exp 00 · Basic Linux commands",
+    "section": "",
+    "text": "Published Prerequisite warm-up (CO1) · a CLI primer to do before Experiment 1",
+    "crumbs": [
+      "Wave 1 · Networks & defence",
+      "Exp 00 · Basic Linux commands"
+    ]
+  },
+  {
+    "objectID": "experiments/exp-00.html#part-a-pre-lab-tutorial-warmup",
+    "href": "experiments/exp-00.html#part-a-pre-lab-tutorial-warmup",
+    "title": "Exp 00 · Basic Linux commands",
+    "section": "Part A: Pre-Lab Tutorial & Warmup",
+    "text": "Part A: Pre-Lab Tutorial & Warmup\nLinux is controlled mostly through the Terminal (also called the CLI, or Command-Line Interface). Instead of clicking folders, you type short commands to move around, create files and inspect text.\n\n\n\n\n\n\n\n\nWord\nMeaning\nThink of it as\n\n\n\n\nTerminal / Shell\nThe window where you type commands\nThe control desk\n\n\nHome directory (~)\nYour personal folder inside Linux, such as /home/student\nYour own room\n\n\nRoot directory (/)\nThe top-level folder that holds everything\nThe whole building\n\n\nAbsolute path\nA full path starting from /, such as /home/student/eh-practice\nA full postal address\n\n\nRelative path\nA path starting from where you are now, such as notes/file.txt\n“two doors down”\n\n\nFlag / option\nExtra letters that change how a command behaves, such as -l, -a, -r\nA setting on a tool\n\n\n\n\n\n\n\n\n\nNoteLinux is case-sensitive\n\n\n\nNotes.txt, notes.txt and NOTES.TXT are three different files. Type names exactly as they appear.\n\n\n\nCommand cheat sheet\n\n\n\n\n\n\n\n\n\nTask\nBase command\nCommon variants\nWhat it does\n\n\n\n\nWhere am I?\npwd\n—\nPrints your current folder\n\n\nList files\nls\nls -l, ls -a, ls -la, ls -lh\n-l = details, -a = hidden files, -h = readable sizes\n\n\nChange folder\ncd DIR\ncd .., cd ~, cd -, cd /\n.. = up one level, ~ = home, - = previous folder\n\n\nCreate folder\nmkdir DIR\nmkdir -p a/b/c\n-p creates parent folders too\n\n\nCreate empty file\ntouch FILE\ntouch a.txt b.txt\nMakes one or more blank files\n\n\nView file text\ncat FILE\nhead -n 5, tail -n 5, less\nWhole file, top lines, bottom lines, or paged\n\n\nCopy\ncp SRC DST\ncp -r DIR1 DIR2\n-r copies a folder and all it holds\n\n\nMove / rename\nmv OLD NEW\nmv file.txt folder/\nRenames a file, or moves it into a folder\n\n\nDelete\nrm FILE\nrm -i, rm -r, rmdir\n-i asks first, -r deletes folders, rmdir deletes an empty folder\n\n\nClear screen\nclear\nCtrl+L\nCleans up the terminal window\n\n\nGet help\nman CMD\nCMD --help\nOpens the manual (press q to quit)\n\n\n\n\n\nPractice\nRun these on your own machine, inside your home folder, before the lab. They are safe to repeat.\n\n\n\n\n\n\nNote✏️ Practice tasks\n\n\n\n\nRun the command and write down the full path it prints:\npwd\nList everything, including hidden files whose names start with a dot (.):\nls -la ~\nHow many hidden (dot) entries can you see?\nPeek at the first five entries of a system folder:\ncd /etc\nls | head -n 5\nJump straight back to your previous folder, then make sure you are home:\ncd -\ncd ~\nWhat did cd - do?\nRead the first ten lines of the help for ls:\nls --help | head -n 10\nPress the Up Arrow key to recall your last command, and press Tab while typing a folder name to test auto-complete. Which one saves you the most typing?\n\n\n\n\n\nQuick self-check\n\nWhat is the difference between ls and ls -la?\nWhich single command creates lab/exp0/logs even when lab does not exist yet?\nWhy is rm -ri safer than rm -rf for a beginner?\n\n\n\n\n\n\n\nNoteAnswers\n\n\n\n\n\n\nls shows ordinary file names only. ls -la shows all files (hidden dot-files included) in long format, with permissions, owner, size and date.\nmkdir -p lab/exp0/logs — -p creates every missing parent folder in one step.\n-i asks you to confirm before each file is removed, so a mistake is caught. -f forces deletion with no warning and no undo.",
+    "crumbs": [
+      "Wave 1 · Networks & defence",
+      "Exp 00 · Basic Linux commands"
+    ]
+  },
+  {
+    "objectID": "experiments/exp-00.html#part-b-lab-manual-record",
+    "href": "experiments/exp-00.html#part-b-lab-manual-record",
+    "title": "Exp 00 · Basic Linux commands",
+    "section": "Part B: Lab Manual Record",
+    "text": "Part B: Lab Manual Record\n\n\n\n\n\n\nThis part goes in your manual, following the Lab manual guide. Write the procedure as the steps you carried out, with your own machine names and addresses.\n\n\n\n\n1. Experiment Title\nExperiment 0: Basic Linux file system navigation and file management commands\nDate: ________________\n\n\n2. Aim\nTo practise navigating the Linux file system and creating, viewing, copying, moving, renaming and safely removing files and directories using the core commands pwd, ls, cd, mkdir, touch, cat, cp, mv and rm and their common options.\n\n\n3. Machine Settings\n\n\n\nSetting\nValue (fill in)\n\n\n\n\nYour username\n\n\n\nYour home directory (from pwd)\n\n\n\nOperating system & tool versions\n\n\n\n\n\n\n4. Procedure\n\nConfirm your starting directory and inspect it.\n\nPrint your current folder:\n\npwd\n\nList the files in it:\n\nls\n\nList everything in long form, hidden files included:\n\nls -la\nFill in from your output\n\nMy current folder (from pwd): _________\nNumber of hidden (dot) entries in ls -la: _________\n\nCreate a practice folder structure.\n\nMake the practice folders — -p also creates the missing parent eh-practice:\n\nmkdir -p ~/eh-practice/notes ~/eh-practice/backups\n\nMove into the practice folder:\n\ncd ~/eh-practice\n\nConfirm where you are:\n\npwd\n\nList the two new folders, with readable sizes:\n\nls -lh\nFill in from your output\n\nnotes and backups both present (yes / no): _________\n\nCreate and fill some files. &gt; creates or overwrites a file; &gt;&gt; adds a line to the end.\n\nCreate three empty files — the name starting with a dot is hidden:\n\ntouch readme.txt temp.txt .hidden.txt\n\nWrite the first line into readme.txt (&gt; overwrites):\n\necho \"Ethical Hacking Lab - Basic Linux Practice\" &gt; readme.txt\n\nAdd a second line to the end (&gt;&gt; appends):\n\necho \"Line 2: Practising CLI commands\" &gt;&gt; readme.txt\n\nShow the file’s contents:\n\ncat readme.txt\n\nList all files, hidden ones included:\n\nls -a\nFill in from your output\n\nLines shown by cat readme.txt: _________\n.hidden.txt listed by ls -a (yes / no): _________\n\nCopy, then move and rename files.\n\nCopy readme.txt into backups, under a new name:\n\ncp readme.txt backups/readme_backup.txt\n\nMove temp.txt into the notes folder:\n\nmv temp.txt notes/\n\nRename it inside notes:\n\nmv notes/temp.txt notes/renamed.txt\n\nList everything, including inside subfolders (-R = recursive):\n\nls -R\nFill in from your output\n\nFiles listed by ls -R: _________\n\nNavigate with relative paths and read the backup.\n\nGo into notes:\n\ncd notes\n\nConfirm the path:\n\npwd\n\nGo up one level:\n\ncd ..\n\nGo into backups:\n\ncd backups\n\nRead the backup copy:\n\ncat readme_backup.txt\n\nReturn to the practice folder:\n\ncd ~/eh-practice\nFill in from your output\n\nPath shown by pwd inside notes: _________\nBackup content matches readme.txt (yes / no): _________\n\nCopy a whole folder, then safely remove files and folders. When rm -i asks remove regular empty file 'notes/renamed.txt'?, type y and press Enter.\n\nCopy the whole notes folder (-r = recursive):\n\ncp -r notes notes_copy\n\nRemove one file, confirming first (-i):\n\nrm -i notes/renamed.txt\n\nRemove the now-empty notes folder:\n\nrmdir notes\n\nRemove the whole copied folder:\n\nrm -r notes_copy\n\nList what remains:\n\nls -la\nFill in from your output\n\nrm -i asked for confirmation first (yes / no): _________\nFolders remaining after ls -la: _________\n\nClean up (optional — leave eh-practice in place if you want it for review).\n\nGo home:\n\ncd ~\n\nRemove the whole practice folder (skip this to keep it):\n\nrm -rf ~/eh-practice\n\nConfirm it is gone:\n\nls ~\nFill in from your output\n\neh-practice no longer listed (yes / no): _________\n\n\n\n\n\n\n\n\n\nIf this happens\nCheck\n\n\n\n\nNo such file or directory\nRun pwd and ls to check your current folder and the exact spelling and case\n\n\nrm: cannot remove 'dir': Is a directory\nUse rmdir for an empty folder, or rm -r for one with files in it\n\n\nrmdir: failed to remove 'dir': Directory not empty\nRemove or move the files inside it first, or use rm -r\n\n\nStuck inside man or less\nPress the q key to quit\n\n\n\n\n\n5. Sample Input & Expected Outputs\n\n\n\n\n\n\n\n\nStep\nInput\nExpected output\n\n\n\n\n1\npwd\nYour home path, such as /home/student\n\n\n2\nmkdir -p … then ls -lh\nThe backups and notes folders appear\n\n\n3\ncat readme.txt, ls -a\nThe two written lines; ls -a includes .hidden.txt\n\n\n4\nls -R\nreadme.txt, backups/readme_backup.txt, notes/renamed.txt\n\n\n5\ncat readme_backup.txt\nThe same two lines as readme.txt\n\n\n6\nrm -i …, rmdir, rm -r …\nAsks for confirmation, then removes notes and notes_copy\n\n\n\nStep 2\n$ pwd\n/home/student/eh-practice\nStep 3\n$ cat readme.txt\nEthical Hacking Lab - Basic Linux Practice\nLine 2: Practising CLI commands\n\n$ ls -a\n.  ..  backups  .hidden.txt  notes  readme.txt  temp.txt\nStep 4\n$ ls -R\n.:\nbackups  notes  readme.txt\n\n./backups:\nreadme_backup.txt\n\n./notes:\nrenamed.txt\nStep 6\n$ rm -i notes/renamed.txt\nrm: remove regular empty file 'notes/renamed.txt'? y\n\n\n\n\n\n\nWarningRecord your actual output\n\n\n\nThe outputs here are samples, shortened and cleaned up. Yours will differ in addresses, versions, times and counts. Write your actual observed output on the left page of your manual, facing this record, and explain any difference that matters.\n\n\n\n\n6. Result\nModel result. The core Linux file-management commands (pwd, ls, cd, mkdir, touch, cat, cp, mv and rm) were practised inside ~/eh-practice. Folders were created with mkdir -p, files were written and read with echo and cat, a hidden file was confirmed with ls -a, and files and folders were copied, renamed and safely removed with cp -r, mv, rm -i, rmdir and rm -r.\nYour Result Checklist\n\nPass or fail for each of: navigation (pwd, cd), folder creation (mkdir -p), file operations (touch, cat, cp, mv), and deletion (rm -i, rmdir, rm -r)\nKey artifact: your home directory path from pwd, and the hidden file you saw with ls -a\nDeviation or limitation: any error you met and how you fixed it",
+    "crumbs": [
+      "Wave 1 · Networks & defence",
+      "Exp 00 · Basic Linux commands"
+    ]
+  },
+  {
+    "objectID": "manual-guide.html",
+    "href": "manual-guide.html",
+    "title": "Lab manual submission guide",
+    "section": "",
+    "text": "Your lab manual is the formal record of what you did and saw. A reader should be able to repeat your work from it, and to tell what happened on your machine, not only what should have happened.",
+    "crumbs": [
+      "Lab manual guide"
+    ]
+  },
+  {
+    "objectID": "manual-guide.html#the-five-required-sections",
+    "href": "manual-guide.html#the-five-required-sections",
+    "title": "Lab manual submission guide",
+    "section": "The five required sections",
+    "text": "The five required sections\nEvery experiment has exactly these sections, in this order.\n\n\n\n\n\n\n\n\n\n#\nSection\nWhat to write\nCommon mistake\n\n\n\n\n1\nExperiment Title\nExperiment number, title and date\nA vague title that does not match the Aim\n\n\n2\nAim\nOne or two sentences saying what you will demonstrate\nWriting “to study…”, which cannot be checked\n\n\n3\nProcedure\nNumbered steps you carried out, with the commands\nCopying the tutorial or steps you skipped\n\n\n4\nSample Input & Expected Outputs\nEach command and its expected output (your actual output goes on the left page)\nCopying the website’s sample as your own\n\n\n5\nResult\n3 to 5 sentences that answer the Aim using your evidence\n“The experiment was completed successfully”\n\n\n\nThe brown Lab Manual Record on each experiment page shows what to cover in each section. Its wording is a model — write your own, with your own commands and output.",
+    "crumbs": [
+      "Lab manual guide"
+    ]
+  },
+  {
+    "objectID": "manual-guide.html#blank-record-sheet-right-page",
+    "href": "manual-guide.html#blank-record-sheet-right-page",
+    "title": "Lab manual submission guide",
+    "section": "Blank record sheet (right page)",
+    "text": "Blank record sheet (right page)\nCopy this layout onto the right page of your lab manual, or print it and fill it in. Keep the left page for the exact outputs you obtain.\n\n\n1. Experiment Title\nExperiment No.  _____    Title:  ________________________________\nTo fill in (leave blank until you do the experiment)\n\n\n\nDate\n\n\n\nYour machine IP\n192.168.56.\n\n\nTarget machine IP\n192.168.56.\n\n\nOperating system & tool versions\n\n\n\n\n\n\n2. Aim\nOne or two sentences saying what you will demonstrate.\n\n\n3. Procedure\nThe numbered steps you carried out. Mark each one [workstation] or [target], give the command, and end with your clean-up step.\n\n\n4. Sample Input & Expected Outputs\n\n\n\nStep\nInput (command)\nExpected output\n\n\n\n\n1\n\n\n\n\n2\n\n\n\n\n3\n\n\n\n\n\nWrite the output you actually obtained on the left page, note any deviation, and cite the evidence (a screenshot or a left-page line).\n\n\n5. Result\n3 to 5 sentences: what was verified, one key value you saw, pass or fail against the Aim, and one deviation or limitation.\nStudent signature   ·   Instructor signature",
+    "crumbs": [
+      "Lab manual guide"
+    ]
+  },
+  {
+    "objectID": "manual-guide.html#formatting-rules",
+    "href": "manual-guide.html#formatting-rules",
+    "title": "Lab manual submission guide",
+    "section": "Formatting rules",
+    "text": "Formatting rules\n\nName the machine for every command. Write [workstation] or [target], and give both machine addresses at the top.\nKeep expected and actual output apart. The right page holds the expected output; your actual output goes on the left page. Never edit an actual output to match the expected one.\nShorten long output, visibly. Keep the lines that matter and write [...] where you cut.\nRecord versions. For example, note the result of nmap --version, because output changes between versions.\nWrite commands exactly. Upper and lower case matter in Linux: -sS and -ss are different.\nLabel every screenshot with a number, the step and one line on what it shows.\nHide private data. Never include a real password, a personal account name, or a network that is not part of the lab.\nNote every deviation. A failed step with a good explanation is a valid result.\n\n\nHow to record a deviation\n\n\n\n\n\n\n\nWeak\nStrong\n\n\n\n\n“Ping did not work.”\n“Expected 3 replies from 192.168.56.20; received 0. ip -br addr showed the target had no address on enp0s8. After sudo netplan apply, 3 of 3 replies arrived.”\n\n\n\nA strong note says what you expected, what you saw, what you checked and what changed.",
+    "crumbs": [
+      "Lab manual guide"
+    ]
+  },
+  {
+    "objectID": "manual-guide.html#result-section-rubric",
+    "href": "manual-guide.html#result-section-rubric",
+    "title": "Lab manual submission guide",
+    "section": "Result section rubric",
+    "text": "Result section rubric\nThe Result is a conclusion of 3 to 5 sentences. It must answer the Aim, so read your Aim again before writing it.\n\n\n\n\n\n\n\n\n\nThe Result must\nComplete\nPartial\nMissing\n\n\n\n\nAnswer the Aim\nEvery part of the Aim is addressed\nSome parts are addressed\nOnly says it “was completed”\n\n\nState pass or fail\nA clear outcome for each check\nOne outcome for everything\nNo outcome\n\n\nQuote evidence\nAt least one real value, such as an address, port, count or file name\nEvidence mentioned, not quoted\nNo evidence\n\n\nGive a deviation or limitation\nSays what differed, or what the test could not show\n“Some errors occurred”\nNot mentioned\n\n\nUse your own words\nMatches your own output\nClose to the model wording\nCopied\n\n\n\n\nSentence plan\n\nWhat was verified, matching the Aim.\nThe key evidence, with a real value.\nPass or fail for each part.\nA deviation or limitation.\n(Optional) What it means for security.\n\n\n\n\n\n\n\nTipSee one weak and one complete example\n\n\n\n\n\nThese use a made-up task, checking that a web server is running, so you cannot reuse them.\nWeak: “Thus the web server was checked and the output was verified successfully.”\nComplete: “The web server on the target machine 192.168.56.20 was confirmed to be running and reachable from the workstation. curl -I returned HTTP/1.1 200 OK, and ss -tln on the target showed port 80 listening. Both checks passed. The first attempt was refused because Apache had not been started, and starting the service fixed it. The test shows that the server answers, not that it is secure.”",
+    "crumbs": [
+      "Lab manual guide"
+    ]
+  },
+  {
+    "objectID": "manual-guide.html#before-you-submit",
+    "href": "manual-guide.html#before-you-submit",
+    "title": "Lab manual submission guide",
+    "section": "Before you submit",
+    "text": "Before you submit\n\nAll five sections are present and in order on the right page\nBoth machine addresses and the tool versions are written down\nThe left page has the actual output I obtained for each step\nDeviations are explained, or “None observed” is written\nThe Result has 3 to 5 sentences and quotes a real value\nNo real passwords or private data appear anywhere",
+    "crumbs": [
+      "Lab manual guide"
+    ]
+  }
+]
