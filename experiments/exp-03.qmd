@@ -1,0 +1,300 @@
+---
+title: "Exp 03 · Users & strong passwords"
+wave: 1
+periods: 3
+draft: true   # temporary lock — remove to publish with the rest of Wave 1
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+Linux decides what you may do by asking **who you are**. Each person has a **user account**, and accounts that need the same access are collected in a **group**.
+
+| Word | Meaning |
+|---|---|
+| **UID / GID** | The numbers Linux uses for a user and a group |
+| **root** | The administrator account, UID 0. It can do anything, including damage |
+| **`sudo`** | Runs one command as root, and logs who did it |
+| **Least privilege** | Give each user only the access their work needs |
+| **Hash** | A scrambled form of a password that cannot be turned back. Linux stores the hash, not the password |
+| **PAM** | *Pluggable Authentication Modules*: the part of Linux that checks passwords at login and when they change |
+| **Password aging** | Rules for how long a password can be used |
+
+**Where the information is kept**
+
+| File | Contains | Who can read it |
+|---|---|---|
+| `/etc/passwd` | User names, UIDs, home folders. No passwords, in spite of the name | Everyone |
+| `/etc/shadow` | Password hashes and aging dates | Only root |
+| `/etc/group` | Groups and their members | Everyone |
+
+**What makes a password strong?** Mostly **length**. Each extra character multiplies the number of guesses needed. A phrase of unrelated words is long and still easy to remember. A password must also be **unique**, because a password stolen from one site will be tried on others.
+
+::: {.callout-tip title="Is forced password change a good idea?"}
+Many organisations still require it, so you must know how to configure it. Current guidance from NIST, the United States standards body, advises against changing passwords on a fixed schedule, because people then choose weak patterns. It recommends a change when there is evidence of a leak. Mention this if you are asked for an opinion.
+:::
+
+### Command cheat sheet
+
+| Task | Command |
+|---|---|
+| Who am I, and in which groups? | `id` |
+| Add a group | `sudo groupadd NAME` |
+| Add a user with a home folder | `sudo useradd -m -s /bin/bash NAME` |
+| Add a user to a group | `sudo usermod -aG GROUP USER` |
+| Set a password | `sudo passwd USER` |
+| Show or set password aging | `sudo chage -l USER`, `sudo chage OPTIONS USER` |
+| Lock or unlock an account's password | `sudo usermod -L USER`, `sudo usermod -U USER` |
+| Edit `sudo` rules safely | `sudo visudo -f /etc/sudoers.d/FILE` |
+
+::: {.callout-warning title="Do not forget the -a in usermod -aG"}
+`-aG` **adds** a group. `-G` alone **replaces** all the user's extra groups, which can remove an administrator's `sudo` access.
+:::
+
+### Safe practice
+
+These commands only read information.
+
+```bash
+id
+getent passwd "$USER"
+getent group sudo
+```
+
+- `id` — shows your user, your main group and the extra groups you belong to.
+- `getent passwd "$USER"` — looks up your own account entry: name, home folder and shell.
+- `getent group sudo` — lists the members of the `sudo` group, the users allowed to run admin commands.
+
+### Quick self-check
+
+1. Which file holds password hashes, and why can ordinary users not read it?
+2. What is wrong with `sudo usermod -G labteam asha`?
+3. Why is `sudo` better than logging in as root?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. `/etc/shadow`. Anyone who can read the hashes can try to guess the passwords offline.
+2. The `-a` is missing, so asha loses every other extra group.
+3. It gives administrator rights for one command only, and it records who ran it.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 3: Linux user and group administration with strong password policy**
+
+### 2. Aim
+
+To create and organise Linux users and groups with least-privilege access, and to enforce and verify password strength and password aging policies.
+
+### 3. Procedure
+
+All steps are on the **[target]**. **Keep one administrator terminal open until the end**, so that a mistake cannot lock you out. Step 11 removes everything you add.
+
+1. Create a group and two users. `labuser1` joins the group and `labuser2` does not.
+
+   ```bash
+   sudo groupadd labteam
+   sudo useradd -m -s /bin/bash -G labteam labuser1
+   sudo useradd -m -s /bin/bash labuser2
+   id labuser1
+   id labuser2
+   ```
+
+2. Set a starting password for each user. Make up lab-only passwords of at least 12 characters. Nothing appears on the screen while you type.
+
+   ```bash
+   sudo passwd labuser1
+   sudo passwd labuser2
+   ```
+
+3. Create a folder that only the group can use.
+
+   ```bash
+   sudo mkdir /srv/labteam
+   sudo chgrp labteam /srv/labteam
+   sudo chmod 2770 /srv/labteam
+   ls -ld /srv/labteam
+   ```
+
+   In `2770`, the `7`s give the owner and the group full access, the `0` gives others none, and the `2` makes new files belong to the group.
+
+4. Test the access as each user.
+
+   ```bash
+   sudo -u labuser1 touch /srv/labteam/report.txt
+   sudo -u labuser2 ls /srv/labteam
+   ```
+
+   The first must succeed and the second must fail.
+
+5. Let the group run **one** administrator command and nothing else. `visudo` checks the rule before saving it.
+
+   ```bash
+   sudo visudo -f /etc/sudoers.d/labteam
+   ```
+
+   Type this line, then save and exit:
+
+   ```text
+   %labteam ALL=(root) /usr/bin/apt-get update
+   ```
+
+   ```bash
+   sudo -l -U labuser1
+   sudo -l -U labuser2
+   ```
+
+6. Install the password-quality module and set the rules.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y libpam-pwquality libpwquality-tools
+   sudo mkdir -p /etc/security/pwquality.conf.d
+   sudo tee /etc/security/pwquality.conf.d/lab.conf > /dev/null <<'EOF'
+   # At least 12 characters
+   minlen = 12
+   # At least 3 of: lower case, upper case, digits, symbols
+   minclass = 3
+   # No more than 3 of the same character in a row
+   maxrepeat = 3
+   EOF
+   grep pam_pwquality /etc/pam.d/common-password
+   ```
+
+7. Check three made-up passwords against the rules. `pwscore` tests a password without setting it.
+
+   ```bash
+   echo 'Lab@12' | pwscore
+   echo 'aaaaaaaaaaaaaa' | pwscore
+   echo 'Violet-Kettle-39-Marble' | pwscore
+   ```
+
+8. Check that the rules apply to a real change. Sign in as `labuser1` and try to set `Lab@12`, then a strong password.
+
+   ```bash
+   sudo -iu labuser1
+   passwd
+   exit
+   ```
+
+   Do this as the user. Root sees only a warning and is allowed to continue.
+
+9. Set and check password aging: at most 90 days, at least 1 day between changes, and 7 days of warning.
+
+   ```bash
+   sudo chage -M 90 -m 1 -W 7 labuser1
+   sudo chage -l labuser1
+   ```
+
+   Do this *after* step 8. The 1-day minimum would otherwise stop the password change.
+
+10. Force `labuser2` to choose a new password at the next login, then lock the account.
+
+    ```bash
+    sudo chage -d 0 labuser2
+    sudo chage -l labuser2 | head -n 1
+    sudo usermod -L labuser2
+    sudo passwd -S labuser2
+    ```
+
+11. Clean up when your output is recorded.
+
+    ```bash
+    sudo userdel -r labuser1
+    sudo userdel -r labuser2
+    sudo groupdel labteam
+    sudo rm -r /srv/labteam
+    sudo rm /etc/sudoers.d/labteam
+    ```
+
+| If this happens | Do this |
+|---|---|
+| `useradd: user 'labuser1' already exists` | It is left from an earlier attempt. Run step 11, then start again |
+| `visudo` reports a syntax error | Press `e` to edit again. Never save a broken rule |
+| `You must wait longer to change your password` | The 1-day minimum is active. Run `sudo chage -m 0 labuser1` and try again |
+| `userdel` says the user is *currently used by process* | That user is still signed in. Type `exit` in that session |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 1 | `id labuser1` | The groups include `labteam` |
+| 4 | `labuser2` lists the folder | `Permission denied` |
+| 5 | `sudo -l -U labuser1` | Only `/usr/bin/apt-get update` is listed |
+| 7 | `Lab@12` | Rejected: shorter than 12 characters |
+| 7 | `Violet-Kettle-39-Marble` | A score from 0 to 100, with no error |
+| 9 | `sudo chage -l labuser1` | Maximum 90, minimum 1, warning 7 |
+| 10 | `sudo passwd -S labuser2` | The second column is `L` (locked) |
+
+**Steps 1, 3 and 4**
+
+```text
+$ id labuser1
+uid=1001(labuser1) gid=1002(labuser1) groups=1002(labuser1),1001(labteam)
+$ ls -ld /srv/labteam
+drwxrws--- 2 root labteam 4096 Jan  5 10:12 /srv/labteam
+$ sudo -u labuser2 ls /srv/labteam
+ls: cannot open directory '/srv/labteam': Permission denied
+```
+
+**Step 5**
+
+```text
+$ sudo -l -U labuser1
+[...]
+User labuser1 may run the following commands on target:
+    (root) /usr/bin/apt-get update
+$ sudo -l -U labuser2
+User labuser2 is not allowed to run sudo on target.
+```
+
+**Step 7** (your score may differ)
+
+```text
+$ echo 'Lab@12' | pwscore
+Password quality check failed:
+ The password is shorter than 12 characters
+$ echo 'aaaaaaaaaaaaaa' | pwscore
+Password quality check failed:
+ The password contains less than 3 character classes
+$ echo 'Violet-Kettle-39-Marble' | pwscore
+100
+```
+
+The second password may be rejected for a different reason, because it breaks more than one rule.
+
+**Step 9**
+
+```text
+$ sudo chage -l labuser1
+Last password change                                    : Jan 05, 2027
+Password expires                                        : Apr 05, 2027
+Password inactive                                       : never
+Account expires                                         : never
+Minimum number of days between password change          : 1
+Maximum number of days between password change          : 90
+Number of days of warning before password expires       : 7
+```
+
+{{< include /_includes/actual-output.md >}}
+
+::: {.callout-important title="Never record a real password"}
+Write "a 23-character lab passphrase was accepted" instead of the passphrase you set for an account.
+:::
+
+### 5. Result
+
+**Model result.** Two users and one group were created, and only the member of `labteam` could use the shared folder, while `labuser2` received `Permission denied`. The `sudo` rule allowed the group a single command, which follows least privilege. The password policy rejected a 6-character password and accepted a long passphrase. `chage -l` confirmed a 90-day maximum, a 1-day minimum and a 7-day warning, so all checks passed. One limitation is that root can still set a weak password for a user, so administrators must follow the policy themselves.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: group access, `sudo` rule, password strength, password aging
+- [ ] **Key artifact:** the `Permission denied` line, one rejected password message, and the `chage -l` values
+- [ ] **Deviation or limitation:** for example, a different rejection message
+- [ ] The lab users, folder and `sudo` rule are removed

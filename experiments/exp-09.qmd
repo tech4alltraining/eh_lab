@@ -1,0 +1,299 @@
+---
+title: "Exp 09 · Host firewall, verified with Wireshark"
+wave: 3
+periods: 4
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+::: {.callout-note title="A note on the syllabus wording"}
+The syllabus says "Construct a software firewall using wireshark". Wireshark is a **packet analyser**: it shows traffic but cannot block it. In this experiment, **`ufw` is the firewall** and **Wireshark is the proof** that the firewall works. This meets the outcome and matches how the work is really done.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+A **firewall** checks each packet against a list of rules and lets it pass or stops it. A **host firewall** runs on the machine that it protects. Think of a guard at a door with a guest list.
+
+| Word | Meaning |
+|---|---|
+| **Rule** | A condition and an action, such as "TCP port 22 from the workstation: allow" |
+| **Default policy** | What happens when no rule matches |
+| **Default deny** | Block everything that is not specifically allowed. The safer choice |
+| **Allowlist** | The list of what is permitted |
+| **Incoming / outgoing** | Traffic arriving at, or leaving, this machine |
+| **Stateful** | The firewall remembers connections, so replies to your own requests are let in |
+
+**The Linux tools fit together like this:**
+
+```{mermaid}
+flowchart LR
+  A["ufw<br/>simple commands"] --> B["iptables / nftables<br/>detailed rules"] --> C["Linux kernel<br/>checks every packet"]
+  C -.-> D["Wireshark / tshark<br/>shows the effect"]
+```
+
+**Deny or reject?** Both block the packet, but the sender sees something different:
+
+| `ufw` action | What the sender sees | Nmap reports |
+|---|---|---|
+| `deny` | Silence, until it gives up | `filtered` |
+| `reject` | An immediate refusal | `closed` (TCP) |
+| `allow`, program running | A connection | `open` |
+| `allow`, no program | A refusal from the machine itself | `closed` |
+
+### Command cheat sheet
+
+| Task | Command |
+|---|---|
+| Show rules and policies | `sudo ufw status verbose` |
+| Set the default policy | `sudo ufw default deny incoming` |
+| Allow one machine to one port | `sudo ufw allow from IP to any port 22 proto tcp` |
+| List rules with numbers | `sudo ufw status numbered` |
+| Delete a rule | `sudo ufw delete NUMBER` |
+| Turn on logging | `sudo ufw logging low` |
+| Turn on / off | `sudo ufw enable` / `sudo ufw disable` |
+
+`ufw` uses the **first rule that matches**, so order matters.
+
+### Safe practice
+
+These only show the present state.
+
+```bash
+sudo ufw status verbose
+sudo ufw show added
+```
+
+- `sudo ufw status verbose` — shows whether the firewall is on, with its default policy and its rules.
+- `sudo ufw show added` — shows the rules that were added, written as the commands that created them.
+
+### Quick self-check
+
+1. You connect to a server by SSH and run `sudo ufw enable` with default deny and no rules. What is the risk?
+2. How does Nmap report a port blocked by `deny`?
+3. Why can a machine with "deny incoming" still open websites?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. You may lock yourself out. Allow SSH **before** you turn on the firewall.
+2. `filtered`, because no reply comes back.
+3. The firewall is stateful. It recognises the replies to connections that the machine started.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 9: Construction of a Linux host firewall using ufw and its verification with Wireshark**
+
+### 2. Aim
+
+To construct a default-deny host firewall with an allowlist and logging on Linux using `ufw`, and to verify allowed and blocked traffic using Nmap and Wireshark/`tshark`.
+
+### 3. Procedure
+
+Work **at the target's own keyboard, not through SSH**, so that a mistake cannot lock you out. Wireshark must be installed on your machine (Experiment 8).
+
+**The policy to build**
+
+| Service on the target | Workstation `.10` | Other lab machines | Everything else |
+|---|:--:|:--:|:--:|
+| SSH (22) | Allow | Deny | Deny |
+| Web (80) | Deny at first, then allow | Deny at first, then allow | Deny |
+| All other ports | Deny | Deny | Deny |
+
+1. **[workstation]** Record the state before the firewall.
+
+   ```bash
+   sudo nmap -p 22,23,80 192.168.56.20
+   curl --max-time 8 http://192.168.56.20
+   ```
+
+2. **[target]** Set the default policies and allow SSH from the workstation only.
+
+   ```bash
+   sudo apt install -y ufw
+   sudo ufw default deny incoming
+   sudo ufw default allow outgoing
+   sudo ufw allow from 192.168.56.10 to any port 22 proto tcp comment 'SSH from workstation'
+   sudo ufw logging low
+   sudo ufw show added
+   ```
+
+3. **[target]** Check that the SSH rule is listed, then turn on the firewall.
+
+   ```bash
+   sudo ufw enable
+   sudo ufw status verbose
+   ```
+
+4. **[workstation]** Start a capture in **terminal 1**. Replace `enp0s8` with your own lab interface (Experiment 1) in both capture commands.
+
+   ```bash
+   mkdir -p ~/evidence
+   tshark -i enp0s8 -f 'host 192.168.56.20 and tcp port 80' -a duration:20 -w ~/evidence/exp09-blocked.pcapng
+   ```
+
+   While it runs, try the web page from **terminal 2**:
+
+   ```bash
+   curl --max-time 8 http://192.168.56.20
+   ```
+
+5. **[workstation]** Read the capture. Blocked traffic shows repeated `SYN` packets and no reply.
+
+   ```bash
+   tshark -r ~/evidence/exp09-blocked.pcapng
+   ```
+
+6. **[workstation]** Check all three ports. Use `sudo`: without it, Nmap may think that the machine is off.
+
+   ```bash
+   sudo nmap -p 22,23,80 --reason 192.168.56.20
+   ```
+
+7. **[target]** Find the matching entries in the firewall log.
+
+   ```bash
+   sudo journalctl -k --since "10 min ago" | grep 'UFW BLOCK' | tail -n 5
+   ```
+
+8. **[target]** Allow the web server for the lab subnet.
+
+   ```bash
+   sudo ufw allow from 192.168.56.0/24 to any port 80 proto tcp comment 'Web for lab subnet'
+   sudo ufw status numbered
+   ```
+
+9. **[workstation]** Capture again, using the file name `exp09-allowed.pcapng`, while you repeat the `curl` command. Then read the file.
+
+   ```bash
+   tshark -i enp0s8 -f 'host 192.168.56.20 and tcp port 80' -a duration:20 -w ~/evidence/exp09-allowed.pcapng
+   ```
+
+   ```bash
+   tshark -r ~/evidence/exp09-allowed.pcapng | head -n 6
+   ```
+
+10. **[host]** Test the allowlist from a machine that is **not** on it. On your real computer, which has the address `192.168.56.1`, try SSH. It should time out.
+
+    ```bash
+    ssh -o ConnectTimeout=5 student@192.168.56.20
+    ```
+
+11. **[target]** Compare `deny` with `reject` on port 23, then scan that port again from the workstation as in step 6.
+
+    ```bash
+    sudo ufw reject 23/tcp
+    ```
+
+12. **[target]** See the detailed rules that `ufw` made for you.
+
+    ```bash
+    sudo nft list ruleset | grep -E 'dport (22|23|80)'
+    ```
+
+13. **[target]** Clean up, unless your instructor wants the firewall kept for Experiment 12.
+
+    ```bash
+    sudo ufw --force reset
+    sudo ufw status
+    ```
+
+::: {.callout-note collapse="true" title="For reference: the same policy written directly in nftables"}
+`ufw` writes the rules for you. Written by hand, the policy would look like this. Do not load it while `ufw` is active, because two rule sets are hard to debug.
+
+```text
+table inet lab {
+  chain input {
+    type filter hook input priority 0; policy drop;
+    ct state established,related accept
+    iif "lo" accept
+    ip saddr 192.168.56.10 tcp dport 22 accept
+    ip saddr 192.168.56.0/24 tcp dport 80 accept
+    log prefix "LAB-DROP " limit rate 5/minute
+  }
+}
+```
+:::
+
+| If this happens | Do this |
+|---|---|
+| SSH from the workstation is blocked | The rule has the wrong address. Correct it at the target's own keyboard |
+| The web page still opens after step 3 | Is the firewall active? Check `sudo ufw status` |
+| No `UFW BLOCK` lines | Logging is limited to a few lines per minute. Repeat the `curl` command and look again |
+| `ping` still works with default deny | This is normal. `ufw` allows ping in a separate file, `/etc/ufw/before.rules` |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Test | Before firewall | Default deny | After web rule |
+|:--:|---|---|---|---|
+| 1, 6, 9 | Port 22 from the workstation | open | open | open |
+| 1, 6 | Port 23 | closed | filtered | filtered |
+| 1, 6, 9 | Port 80 | open | filtered | open |
+| 1, 4, 9 | `curl` | Page shown | Times out | Page shown |
+| 10 | SSH from the host | not tested | not tested | Times out |
+| 11 | Port 23 with `reject` | | | closed |
+
+**Step 3**
+
+```text
+$ sudo ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    192.168.56.10              # SSH from workstation
+```
+
+**Step 5: blocked**
+
+```text
+1 0.000000 192.168.56.10 → 192.168.56.20 TCP 74 51344 → 80 [SYN] Seq=0
+2 1.024113 192.168.56.10 → 192.168.56.20 TCP 74 [TCP Retransmission] 51344 → 80 [SYN] Seq=0
+3 2.048207 192.168.56.10 → 192.168.56.20 TCP 74 [TCP Retransmission] 51344 → 80 [SYN] Seq=0
+```
+
+A **retransmission** is the same packet sent again because no reply came. The times between tries may differ on your system.
+
+**Step 6**
+
+```text
+PORT   STATE    SERVICE REASON
+22/tcp open     ssh     syn-ack ttl 64
+23/tcp filtered telnet  no-response
+80/tcp filtered http    no-response
+```
+
+**Step 7**
+
+```text
+[UFW BLOCK] IN=enp0s8 OUT= MAC=[...] SRC=192.168.56.10 DST=192.168.56.20 LEN=60 [...] PROTO=TCP SPT=51344 DPT=80 [...] SYN URGP=0
+```
+
+**Step 9: allowed**
+
+```text
+1 0.000000 192.168.56.10 → 192.168.56.20 TCP  74 51402 → 80 [SYN] Seq=0
+2 0.000455 192.168.56.20 → 192.168.56.10 TCP  74 80 → 51402 [SYN, ACK] Seq=0 Ack=1
+3 0.000481 192.168.56.10 → 192.168.56.20 TCP  66 51402 → 80 [ACK] Seq=1 Ack=1
+4 0.000602 192.168.56.10 → 192.168.56.20 HTTP 143 GET / HTTP/1.1
+```
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** A default-deny firewall was constructed on `192.168.56.20` with `ufw`, allowing SSH only from the workstation and later allowing web access from the lab subnet. While port 80 was blocked, Nmap reported `filtered`, `tshark` showed repeated `SYN` packets with no reply, and the log contained matching `UFW BLOCK` lines with `DPT=80`. After the allow rule was added, the full handshake and the web page were seen. SSH from the host `192.168.56.1`, which is not on the allowlist, timed out, so all checks passed. The rules filter by address and port only, so an attack through the allowed web port would not be stopped.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: default deny, SSH allowlist, web rule, logging
+- [ ] **Key artifact:** one blocked `SYN` line, one `UFW BLOCK` line, and the final rule list
+- [ ] **Deviation or limitation:** for example, ping still being answered
+- [ ] A sentence saying which tool **enforced** the policy and which tool **verified** it

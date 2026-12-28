@@ -1,0 +1,80 @@
+---
+title: "Open-ended experiments"
+subtitle: "3 periods · groups of 2–3"
+---
+
+{{< status open-ended >}} **Compulsory for continuous internal evaluation. Not part of the end-semester examination.**
+
+{{< include /_includes/scope.md >}}
+
+## Group rules
+
+- Work in a group of **2 or 3**.
+- **No two groups may do the same experiment.** Register your topic with the instructor first. If two groups want the same tool, each must agree a clearly different aim.
+- Every member submits an individual lab manual record and states their own contribution.
+- Get your plan approved before you run anything: target addresses, tools, and how you will undo your changes.
+
+## Suggested topics
+
+| # | Topic | In plain words | Possible tools | A measurable aim could be |
+|:--:|---|---|---|---|
+| 1 | **Intrusion detection system (IDS)** | A program that watches traffic and raises an alert when it matches a rule | Suricata, Snort | Write one rule, trigger it from the workstation, and show the alert |
+| 2 | **IP packet crafting** | Building a network message field by field instead of letting the system do it | Scapy | Send a packet with chosen field values and confirm them in Wireshark |
+| 3 | **Ping and ping sweep without Nmap** | Finding which lab machines are switched on, using other tools | `fping`, `arp-scan`, a shell loop | Compare the results and speed of two tools on the lab subnet |
+| 4 | **IP logger** | Recording which addresses connect to a service you run | Apache logs, `nftables` logging, a short script | Log connections to the target's web server and summarise them by address |
+
+::: {.callout-warning title="Extra care for topics 2 and 4"}
+**Packet crafting:** use only lab addresses, for the source as well as the destination, and send small numbers of packets.
+
+**IP logger:** log only connections to your own lab server, from lab machines. Do not send tracking links to people. An IP address can be personal data.
+:::
+
+## Topic register
+
+The instructor fills this in as groups register.
+
+| Group | Members | Topic and aim | Approved |
+|:--:|---|---|:--:|
+| 1 | | | |
+| 2 | | | |
+| 3 | | | |
+
+## Lab Manual Record {.record}
+
+This is the same five-section skeleton as every other experiment. Detailed instructions for each topic will be added later.
+
+### 1. Experiment Title
+
+*Topic name, "Open-Ended Experiment", group number and members.*
+
+### 2. Aim
+
+*To \[build / send / compare / record\] … using \[tool\] on \[lab addresses\], and verify it by \[evidence\].*
+
+### 3. Procedure
+
+1. *State the scope: machines, addresses and approval.*
+2. *Note the original settings so you can undo your changes.*
+3. *Install and configure the tool.*
+4. *Run the test.*
+5. *Check the result with a second, independent tool.*
+6. *Undo your changes.*
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output | Actual output | Match? |
+|:--:|---|---|---|:--:|
+| | | | | |
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+*3 to 5 sentences answering the Aim. See the [Result rubric](/manual-guide.qmd#result-section-rubric).*
+
+**Your Result Checklist**
+
+- [ ] Pass or fail against each part of the Aim
+- [ ] The key observed artifact, such as an alert, packet, host list or log line
+- [ ] One deviation or limitation
+- [ ] My own contribution to the group

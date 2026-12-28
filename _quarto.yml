@@ -1,0 +1,78 @@
+project:
+  type: website
+  output-dir: _site
+  pre-render: _tools/drafts.lua
+  render:
+    - "*.qmd"
+    - "experiments/*.qmd"
+    - "exams/*.qmd"
+    - "open-ended/*.qmd"
+
+# Generated from _release.yml before every render: the list of locked pages.
+metadata-files:
+  - _drafts.yml
+
+website:
+  title: "6158 Ethical Hacking Lab"
+  description: "Lab site for Course 6158, Ethical Hacking Lab (Diploma, Semester 6)"
+  # After the first deployment, set your address here to get a sitemap:
+  # site-url: https://<account>.github.io/<repository>/
+  draft-mode: gone
+  search:
+    location: sidebar
+    type: textbox
+  page-navigation: true
+  back-to-top-navigation: true
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - href: index.qmd
+        text: "Course home"
+      - href: manual-guide.qmd
+        text: "Lab manual guide"
+      - section: "Wave 1 · Networks & defence"
+        contents:
+          - experiments/exp-00.qmd
+          - experiments/exp-01.qmd
+          - experiments/exp-02.qmd
+          - experiments/exp-03.qmd
+      - section: "Wave 2 · Footprinting & scanning"
+        contents:
+          - experiments/exp-04.qmd
+          - experiments/exp-05.qmd
+          - experiments/exp-06.qmd
+          - exams/lab-exam-1.qmd
+      - section: "Wave 3 · Passwords & firewall"
+        contents:
+          - experiments/exp-07.qmd
+          - experiments/exp-08.qmd
+          - experiments/exp-09.qmd
+      - section: "Wave 4 · Wireless & hardening"
+        contents:
+          - experiments/exp-10.qmd
+          - experiments/exp-11.qmd
+          - experiments/exp-12.qmd
+          - exams/lab-exam-2.qmd
+      - section: "Open-ended"
+        contents:
+          - open-ended/index.qmd
+  page-footer:
+    center: "Use these techniques only on lab machines you are authorised to test."
+
+shortcodes:
+  - _tools/status.lua
+
+execute:
+  freeze: auto
+
+format:
+  html:
+    theme:
+      light: [cosmo, styles.scss]
+      dark: [darkly, styles.scss]
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-overflow: wrap
+    smooth-scroll: true

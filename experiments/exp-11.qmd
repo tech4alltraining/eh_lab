@@ -1,0 +1,229 @@
+---
+title: "Exp 11 · Wireless MAC filtering"
+wave: 4
+periods: 3
+---
+
+{{< expcard >}}
+
+::: {.callout-important title="Scope for this experiment"}
+Use only the lab access point from Experiment 10 and client devices that belong to your group. Do not record the hardware addresses of anyone else's devices. See [the legal scope](/index.qmd#legal-scope).
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+Every network card has a **MAC address**, a hardware address of six pairs of characters such as `02:00:00:00:01:00`. **MAC filtering** makes the access point check this address before it lets a device join.
+
+| Mode | Rule | Use |
+|---|---|---|
+| **Allowlist** | Only listed devices may join | Small networks with known devices |
+| **Denylist** | Listed devices may not join | Blocking one known device. Weak, because everything else gets in |
+
+**Why it is not enough by itself.** Think of a guard who checks only the name written on a badge:
+
+- **The address is visible.** It is sent unencrypted in every Wi-Fi packet, even with WPA2 or WPA3, because the AP needs it for delivery.
+- **The address can be changed.** Operating systems let the owner set a different one.
+- **It does not encrypt anything.** With no WPA2/WPA3, traffic stays readable.
+- **It needs work.** Every new device must be added by hand.
+
+Modern phones add another problem. They use a **random MAC address** for each network to protect privacy, so the address in the filter may not match the device.
+
+**Defence in depth** means using several layers, so that one failure does not open everything. MAC filtering can be a small extra layer: it stops accidental connections and helps with an inventory of devices. **WPA2/WPA3 with a strong passphrase is the real lock.**
+
+### Command cheat sheet
+
+| Task | Command |
+|---|---|
+| Show an interface's MAC address | `ip link show wlan1` |
+| Show devices joined to your AP | `sudo iw dev wlan0 station dump` |
+| `hostapd`: use an allowlist | `macaddr_acl=1` with `accept_mac_file=FILE` |
+| `hostapd`: use a denylist | `macaddr_acl=0` with `deny_mac_file=FILE` |
+
+### Safe practice
+
+```bash
+ip -br link
+```
+
+- `ip -br link` — lists every network interface with its MAC (hardware) address, one short line each.
+
+The third column is the MAC address of each interface. In a random or software-made address, the **second** character is `2`, `6`, `A` or `E`.
+
+### Quick self-check
+
+1. Does MAC filtering encrypt traffic?
+2. Why can a phone be refused although you added its address?
+3. Which is stronger: an allowlist on an open network, or WPA3 with no filter?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. No. It only decides who may join.
+2. The phone may be using a random address for this network. Turn that setting off for the lab network, or add the address it is using now.
+3. WPA3 with no filter. It checks a secret and encrypts the traffic.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 11: Wireless network protection using MAC address filtering**
+
+### 2. Aim
+
+To configure a MAC address allowlist on a WPA2/WPA3-protected lab access point, to verify that a listed device is accepted and an unlisted device is refused, and to explain why MAC filtering is only an additional layer.
+
+### 3. Procedure
+
+Use the same option as in Experiment 10. You need the working access point and **two** client devices.
+
+#### Option A: real access point
+
+1. Find the MAC address of each client **as it appears on this network**. On Linux:
+
+   ```bash
+   ip -br link
+   ```
+
+   On a phone, open the settings of the lab network and turn off *Private* or *Randomised* MAC address.
+
+2. Connect both clients and confirm that both work without a filter.
+3. In the AP's settings page, open *MAC Filter* or *Access Control*. Choose **Allow only listed devices**, add **client 1**, and save.
+4. Reconnect both clients. Record which one is accepted. Continue at step 11.
+
+#### Option B: simulated radios
+
+5. Prepare the radios and the AP. Skip the first command if they still exist from Experiment 10. The file `~/ehlab/hostapd.conf` also comes from Experiment 10.
+
+   ```bash
+   sudo modprobe mac80211_hwsim radios=3
+   iw dev | grep -E 'Interface|addr'
+   sudo nmcli device set wlan0 managed no
+   ```
+
+6. Create a connection for each client with a fixed MAC address, so that it does not change between tests. `permanent` means "use the card's own address".
+
+   ```bash
+   for n in 1 2; do
+     nmcli connection delete ehlab-client$n 2>/dev/null
+     nmcli connection add type wifi ifname wlan$n con-name ehlab-client$n ssid EHLAB-07 wifi-sec.key-mgmt wpa-psk wifi.cloned-mac-address permanent ipv4.method manual ipv4.addresses 192.168.57.1$n/24 ipv6.method disabled connection.autoconnect no
+   done
+   ```
+
+7. **Before the filter:** start the AP in **terminal 1**.
+
+   ```bash
+   sudo hostapd ~/ehlab/hostapd.conf
+   ```
+
+   Connect both clients from **terminal 2** and list them.
+
+   ```bash
+   nmcli --ask connection up ehlab-client1
+   nmcli --ask connection up ehlab-client2
+   sudo iw dev wlan0 station dump | grep Station
+   ```
+
+8. Write down both addresses. Then put **only client 1** in the allowlist. Use the address from your own output.
+
+   ```bash
+   echo '02:00:00:00:01:00' > ~/ehlab/accept.mac
+   cp ~/ehlab/hostapd.conf ~/ehlab/hostapd-filter.conf
+   printf '%s\n' 'macaddr_acl=1' "accept_mac_file=$HOME/ehlab/accept.mac" >> ~/ehlab/hostapd-filter.conf
+   tail -n 2 ~/ehlab/hostapd-filter.conf
+   ```
+
+9. **With the filter:** disconnect both clients. In terminal 1, press `Ctrl+C`, then start the AP with the new file.
+
+   ```bash
+   nmcli connection down ehlab-client1
+   nmcli connection down ehlab-client2
+   ```
+
+   ```bash
+   sudo hostapd ~/ehlab/hostapd-filter.conf
+   ```
+
+10. Try both clients again from terminal 2. Client 2 uses the **correct passphrase** but is not on the list. The attempt may take up to a minute to fail.
+
+    ```bash
+    nmcli --ask connection up ehlab-client1
+    nmcli --ask connection up ehlab-client2
+    sudo iw dev wlan0 station dump | grep Station
+    ```
+
+#### Both options
+
+11. Add client 2 to the list, restart the AP, and confirm that it can now join. This proves that the filter, and nothing else, was blocking it.
+
+    ```bash
+    echo '02:00:00:00:02:00' >> ~/ehlab/accept.mac
+    ```
+
+12. Check that the passphrase is still needed: try client 1 with a wrong passphrase. The network must refuse it even though its address is on the list.
+
+13. Clean up. With Option A, remove the filter and turn the phone's private address setting back on. With Option B, press `Ctrl+C` in terminal 1, then:
+
+    ```bash
+    nmcli connection delete ehlab-client1 ehlab-client2
+    sudo modprobe -r mac80211_hwsim
+    ```
+
+| If this happens | Do this |
+|---|---|
+| Both clients are refused | The list has a typing mistake, or client 1 uses another address. Compare it with `ip link show wlan1` while connecting |
+| Both clients are accepted | The AP is still using the old file. Check the name in terminal 1 |
+| `hostapd` reports *Could not open MAC list file* | The path in `accept_mac_file` is wrong |
+| A phone was accepted yesterday but not today | Its random address changed |
+
+### 4. Sample Input & Expected Outputs
+
+| Test | Address on the list? | Passphrase | Expected |
+|---|:--:|:--:|---|
+| Client 1, no filter | – | Correct | Joins |
+| Client 2, no filter | – | Correct | Joins |
+| Client 1, filter on | Yes | Correct | **Joins** |
+| Client 2, filter on | No | Correct | **Refused** |
+| Client 2, after being added | Yes | Correct | Joins |
+| Client 1, wrong passphrase | Yes | Wrong | **Refused** |
+
+**Step 7: before the filter**
+
+```text
+$ sudo iw dev wlan0 station dump | grep Station
+Station 02:00:00:00:01:00 (on wlan0)
+Station 02:00:00:00:02:00 (on wlan0)
+```
+
+**Step 10: with the filter**
+
+```text
+$ nmcli --ask connection up ehlab-client1
+Connection successfully activated (D-Bus active path: /org/freedesktop/NetworkManager/ActiveConnection/7)
+$ nmcli --ask connection up ehlab-client2
+Error: Connection activation failed: [...]
+$ sudo iw dev wlan0 station dump | grep Station
+Station 02:00:00:00:01:00 (on wlan0)
+```
+
+{{< include /_includes/actual-output.md >}}
+
+**Discussion table to complete in your manual**
+
+| Question | MAC filtering | WPA2/WPA3 |
+|---|---|---|
+| What does it check? | | |
+| Can someone nearby see it? | | |
+| Does it encrypt traffic? | | |
+| What happens when a new device arrives? | | |
+
+### 5. Result
+
+**Model result.** A MAC allowlist was configured on the WPA2-protected lab access point. The listed client `02:00:00:00:01:00` joined, while the unlisted client `02:00:00:00:02:00` was refused even with the correct passphrase, and it was accepted once its address was added. A listed client with a wrong passphrase was also refused, so both layers worked and all checks passed. MAC addresses are sent unencrypted and can be changed, so the filter can be bypassed. It should be used only as an additional layer over WPA2 or WPA3.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of the six tests in the table
+- [ ] **Key artifact:** the station list before and after the filter
+- [ ] **Deviation or limitation:** at least one reason why MAC filtering is not enough by itself
+- [ ] No addresses of other people's devices appear in the record

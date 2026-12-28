@@ -1,0 +1,281 @@
+---
+title: "Exp 07 · Password auditing & defences"
+wave: 3
+periods: 3
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+::: {.callout-important title="Audit only passwords you made for this lab"}
+Every hash in this experiment is one **you create yourself** from a made-up password. Do not test a real account, a friend's password, a leaked list or any online login page. Do not copy `/etc/shadow` from any machine.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+A well-designed system does not store your password. It stores a **hash**: a fixed-length code calculated from the password. The calculation is easy forwards and practically impossible backwards. At login, the system hashes what you type and compares the two codes.
+
+If someone obtains a hash, they can still **guess**: hash a likely password and see whether the codes match. A **password audit** is an authorised person doing this to find weak passwords before an attacker does.
+
+| Method | How it guesses | Fast when | Fails when |
+|---|---|---|---|
+| **Dictionary attack** | Tries each word in a list (a **wordlist**) | The password is common | The password is not in the list |
+| **Brute-force attack** | Tries every combination of characters | The password is short | The password is long |
+| **Mask attack** | Brute force limited to a pattern, such as "four digits" | You know the pattern | The pattern is wrong |
+
+**Why length wins.** The number of combinations is *(characters available)* multiplied by itself once for each position. The times below are the worst case, trying everything:
+
+| Password type | Combinations | At 1 billion guesses/s (fast hash) | At 10,000 guesses/s (slow hash) |
+|---|---|---|---|
+| 4 digits | 10,000 | Instant | 1 second |
+| 8 lower-case letters | 209 billion | 3.5 minutes | 242 days |
+| 8 mixed characters | 6.1 × 10^15^ | 71 days | 19,000 years |
+| 12 mixed characters | 4.8 × 10^23^ | 15 million years | Far longer |
+
+These times apply only to **random** passwords. `Password@123` has 12 mixed characters, but it is in every wordlist.
+
+**Online or offline?** *Offline* guessing works on a stolen hash and is limited only by the computer's speed. *Online* guessing tries a login page, where the server can slow it down or block it. The defences are different:
+
+| Defence | Protects against | How |
+|---|---|---|
+| **Slow hash** (such as `sha512crypt`, `yescrypt`) | Offline | Each guess costs much more time |
+| **Salt**: random text added before hashing | Offline | Equal passwords get different hashes, so tables made in advance are useless |
+| **Lockout or rate limit** | Online | Blocks the source after a few failures |
+| **Multi-factor authentication** | Both | The password alone is not enough |
+
+### Command cheat sheet
+
+`hashcat` is a password-auditing tool.
+
+| Part | Meaning |
+|---|---|
+| `-m 1400` | Hash type: plain SHA-256 (fast) |
+| `-m 1800` | Hash type: `sha512crypt` (slow, salted, used by Linux) |
+| `-a 0` | Dictionary attack |
+| `-a 3` | Mask attack. `?d` = digit, `?l` = lower case, `?u` = upper case, `?s` = symbol |
+| `--show` | Print the passwords already found |
+| `--potfile-path FILE` | Where the found passwords are saved |
+
+### Safe practice
+
+```bash
+printf '%s' 'hello' | sha256sum
+printf '%s' 'hello' | sha256sum
+printf '%s' 'Hello' | sha256sum
+```
+
+- `printf '%s' 'hello' | sha256sum` — turns the text `hello` into its SHA-256 hash.
+- Running the same line again gives the **same** hash: hashing is repeatable.
+- `printf '%s' 'Hello' | sha256sum` — hashes `Hello` with a capital H; the result is completely different.
+
+The first two are equal. The third differs completely, although only one letter changed.
+
+### Quick self-check
+
+1. Why does a dictionary attack often finish sooner than brute force?
+2. What does a salt prevent?
+3. Would an account lockout stop someone who already has the hash?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. It tries likely passwords only, not every combination.
+2. It prevents the use of tables made in advance, and hides the fact that two users share a password.
+3. No. They guess on their own computer and never contact the server.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 7: Authorised password auditing using dictionary and brute-force methods, with defences**
+
+### 2. Aim
+
+To compare dictionary and brute-force auditing on lab-made password hashes, and to verify how password strength, slow salted hashing and login lockout defend against guessing.
+
+### 3. Procedure
+
+1. **[workstation]** Install the tool and check that it can find a processor to use.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y hashcat pocl-opencl-icd ocl-icd-libopencl1
+   hashcat --version
+   hashcat -I | grep -E 'Type|Name'
+   ```
+
+2. **[workstation]** Make a private working folder and three sample hashes: a common word, a 4-digit PIN and a long passphrase.
+
+   ```bash
+   mkdir -p ~/audit-lab && chmod 700 ~/audit-lab && cd ~/audit-lab
+   printf '%s' 'sunshine' | sha256sum | cut -d' ' -f1 > word.hash
+   printf '%s' '4821' | sha256sum | cut -d' ' -f1 > pin.hash
+   printf '%s' 'Lab-Violet-Kettle-39' | sha256sum | cut -d' ' -f1 > strong.hash
+   cat word.hash pin.hash strong.hash
+   ```
+
+3. **[workstation]** Make a small wordlist.
+
+   ```bash
+   printf '%s\n' password welcome football dragon monkey sunshine letmein princess qwerty iloveyou > words.txt
+   wc -l words.txt
+   ```
+
+4. **[workstation]** Run the dictionary method on the common word.
+
+   ```bash
+   hashcat -m 1400 -a 0 --potfile-path lab.pot word.hash words.txt
+   hashcat -m 1400 --potfile-path lab.pot --show word.hash
+   ```
+
+5. **[workstation]** Run the same method on the PIN and the passphrase.
+
+   ```bash
+   hashcat -m 1400 -a 0 --potfile-path lab.pot pin.hash words.txt
+   hashcat -m 1400 -a 0 --potfile-path lab.pot strong.hash words.txt
+   ```
+
+   Look at the `Status` line. `Exhausted` means that every guess was tried and none matched.
+
+6. **[workstation]** Run brute force on the PIN, using a mask of four digits.
+
+   ```bash
+   hashcat -m 1400 -a 3 --potfile-path lab.pot pin.hash '?d?d?d?d'
+   hashcat -m 1400 --potfile-path lab.pot --show pin.hash
+   ```
+
+7. **[workstation]** Compare a fast hash with a slow one. Record both `Speed` values.
+
+   ```bash
+   hashcat -b -m 1400
+   hashcat -b -m 1800
+   ```
+
+8. **[workstation]** See what a salt does. The same password is hashed twice.
+
+   ```bash
+   openssl passwd -6 'sunshine'
+   openssl passwd -6 'sunshine'
+   ```
+
+9. **[target]** On the assigned target, set up a login lockout. `fail2ban` watches the login log and blocks an address after repeated failures.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y fail2ban
+   sudo tee /etc/fail2ban/jail.d/lab.local > /dev/null <<'EOF'
+   [sshd]
+   enabled  = true
+   maxretry = 3
+   findtime = 5m
+   bantime  = 5m
+   EOF
+   sudo systemctl restart fail2ban
+   sudo fail2ban-client status sshd
+   ```
+
+10. **[workstation]** Type a wrong password by hand three times, then try once more. No guessing tool is needed.
+
+    ```bash
+    ssh -o PubkeyAuthentication=no student@192.168.56.20
+    ssh -o ConnectTimeout=5 student@192.168.56.20
+    ```
+
+    Replace `student` with your own account name on the target.
+
+11. **[target]** Look at the block, then remove it.
+
+    ```bash
+    sudo fail2ban-client status sshd
+    sudo fail2ban-client set sshd unbanip 192.168.56.10
+    ```
+
+12. Clean up. The workstation's command history contains only made-up passwords, but delete the working files.
+
+    ```bash
+    rm -r ~/audit-lab                              # on the workstation
+    ```
+
+    ```bash
+    sudo rm /etc/fail2ban/jail.d/lab.local         # on the target
+    sudo systemctl disable --now fail2ban
+    ```
+
+| If this happens | Do this |
+|---|---|
+| `No OpenCL/Metal/HIP or CUDA installation found` | The OpenCL loader is missing. Run `sudo apt install -y ocl-icd-libopencl1`, which step 1 already includes |
+| `No devices found/left` | The processor driver is missing. Install `pocl-opencl-icd` and give the machine 4 GB of memory |
+| `Token length exception` | The hash file is damaged or `-m` is wrong. Repeat step 2 |
+| `All hashes found as potfile` | It was already solved. Use `--show` |
+| The fourth login is not blocked | Check `sudo fail2ban-client status sshd` for *Total failed*, and wait a few seconds |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 4 | Dictionary on `word.hash` | `Cracked`: `sunshine` |
+| 5 | Dictionary on `pin.hash`, `strong.hash` | `Exhausted` for both |
+| 6 | Mask `?d?d?d?d` on `pin.hash` | `Cracked`: `4821` |
+| 7 | Benchmark of 1400 and 1800 | 1400 is thousands of times faster |
+| 8 | The same password, twice | Two different hashes starting `$6$` |
+| 10 | Fourth login | Refused or timed out |
+| 11 | `fail2ban-client status sshd` | `Banned IP list: 192.168.56.10` |
+
+**Step 2** (these three hashes should match yours exactly)
+
+```text
+a941a4c4fd0c01cddef61b8be963bf4c1e2b0811c037ce3f1835fddf6ef6c223
+a388f562e286fdf28986f9253579f4d096446e01dd0c771996a51ff11b390fa2
+dedd40cae5c2b05945d0f0319491ca4b93e2edb6a106fda11834dc45bada0a49
+```
+
+**Steps 4 and 5** (shortened)
+
+```text
+Session..........: hashcat
+Status...........: Cracked
+Hash.Mode........: 1400 (SHA2-256)
+Progress.........: 10/10 (100.00%)
+
+$ hashcat -m 1400 --potfile-path lab.pot --show word.hash
+a941a4c4fd0c01cddef61b8be963bf4c1e2b0811c037ce3f1835fddf6ef6c223:sunshine
+
+Status...........: Exhausted          # pin.hash and strong.hash
+```
+
+**Step 11**
+
+```text
+Status for the jail: sshd
+|- Filter
+|  |- Currently failed: 0
+|  |- Total failed:     3
+|  `- Journal matches:  _SYSTEMD_UNIT=sshd.service + _COMM=sshd
+`- Actions
+   |- Currently banned: 1
+   |- Total banned:     1
+   `- Banned IP list:   192.168.56.10
+```
+
+**Comparison to complete in your manual**
+
+| Sample | Dictionary | Mask `?d?d?d?d` | Why? |
+|---|---|---|---|
+| Common word | | not run | |
+| 4-digit PIN | | | |
+| Long passphrase | | not run | |
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** The dictionary method found the common word `sunshine` with a 10-word list but failed on the PIN and the passphrase. The four-digit mask found the PIN `4821` after at most 10,000 guesses, while the 20-character passphrase was not found. The benchmark showed that `sha512crypt` allows far fewer guesses per second than plain SHA-256, and salting gave two different hashes for one password. `fail2ban` blocked `192.168.56.10` after three failed logins, so all checks passed. The wordlist was very small, so "not found" here does not prove that a password would survive a full audit.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: dictionary, brute force, hash speed comparison, lockout
+- [ ] **Key artifact:** the `Status` lines, both speeds, and the banned address
+- [ ] **Deviation or limitation:** for example, the size of the wordlist or your machine's speed
+- [ ] Two defences you recommend, one for offline and one for online guessing

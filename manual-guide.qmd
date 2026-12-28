@@ -1,0 +1,125 @@
+---
+title: "Lab manual submission guide"
+---
+
+Your lab manual is the formal record of what **you** did and saw. A reader should be able to repeat your work from it, and to tell what happened on your machine, not only what should have happened.
+
+::: {.callout-important title="Use the two-page spread"}
+For each experiment, use a facing pair of pages.
+
+- **Right page — the record.** The five sections below: title, aim, procedure, the inputs with their *expected* outputs, and the result.
+- **Left page — your evidence.** The **exact outputs and results you actually obtained**: pasted or copied command output, readings and labelled screenshots. This is your raw proof, kept beside the record so the two can be compared.
+:::
+
+## The five required sections
+
+Every experiment has exactly these sections, in this order.
+
+| # | Section | What to write | Common mistake |
+|:--:|---|---|---|
+| 1 | **Experiment Title** | Experiment number, title and date | A vague title that does not match the Aim |
+| 2 | **Aim** | One or two sentences saying what you will demonstrate | Writing "to study…", which cannot be checked |
+| 3 | **Procedure** | Numbered steps you carried out, with the commands | Copying the tutorial or steps you skipped |
+| 4 | **Sample Input & Expected Outputs** | Each command and its **expected** output (your actual output goes on the left page) | Copying the website's sample as your own |
+| 5 | **Result** | 3 to 5 sentences that answer the Aim using your evidence | "The experiment was completed successfully" |
+
+The brown **Lab Manual Record** on each experiment page shows what to cover in each section. Its wording is a model — write your own, with your own commands and output.
+
+## Blank record sheet (right page)
+
+Copy this layout onto the **right page** of your lab manual, or print it and fill it in. Keep the **left page** for the exact outputs you obtain.
+
+::: {.record-sheet}
+#### 1. Experiment Title
+
+**Experiment No.** &nbsp;\_\_\_\_\_ &nbsp;&nbsp; **Title:** &nbsp;\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_\_
+
+**To fill in** *(leave blank until you do the experiment)*
+
+| | |
+|---|---|
+| Date | |
+| Your machine IP | `192.168.56.` |
+| Target machine IP | `192.168.56.` |
+| Operating system & tool versions | |
+
+#### 2. Aim
+
+*One or two sentences saying what you will demonstrate.*
+
+#### 3. Procedure
+
+*The numbered steps you carried out. Mark each one `[workstation]` or `[target]`, give the command, and end with your clean-up step.*
+
+#### 4. Sample Input & Expected Outputs
+
+| Step | Input (command) | Expected output |
+|:--:|---|---|
+| 1 | | |
+| 2 | | |
+| 3 | | |
+
+*Write the output you actually obtained on the **left page**, note any deviation, and cite the evidence (a screenshot or a left-page line).*
+
+#### 5. Result
+
+*3 to 5 sentences: what was verified, one key value you saw, pass or fail against the Aim, and one deviation or limitation.*
+
+Student signature &nbsp;&nbsp;·&nbsp;&nbsp; Instructor signature
+:::
+
+## Formatting rules
+
+1. **Name the machine for every command.** Write `[workstation]` or `[target]`, and give both machine addresses at the top.
+2. **Keep expected and actual output apart.** The right page holds the *expected* output; your *actual* output goes on the left page. Never edit an actual output to match the expected one.
+3. **Shorten long output, visibly.** Keep the lines that matter and write `[...]` where you cut.
+4. **Record versions.** For example, note the result of `nmap --version`, because output changes between versions.
+5. **Write commands exactly.** Upper and lower case matter in Linux: `-sS` and `-ss` are different.
+6. **Label every screenshot** with a number, the step and one line on what it shows.
+7. **Hide private data.** Never include a real password, a personal account name, or a network that is not part of the lab.
+8. **Note every deviation.** A failed step with a good explanation is a valid result.
+
+### How to record a deviation
+
+| Weak | Strong |
+|---|---|
+| "Ping did not work." | "Expected 3 replies from `192.168.56.20`; received 0. `ip -br addr` showed the target had no address on `enp0s8`. After `sudo netplan apply`, 3 of 3 replies arrived." |
+
+A strong note says **what you expected, what you saw, what you checked and what changed**.
+
+## Result section rubric
+
+The Result is a conclusion of **3 to 5 sentences**. It must answer the Aim, so read your Aim again before writing it.
+
+| The Result must | Complete | Partial | Missing |
+|---|---|---|---|
+| **Answer the Aim** | Every part of the Aim is addressed | Some parts are addressed | Only says it "was completed" |
+| **State pass or fail** | A clear outcome for each check | One outcome for everything | No outcome |
+| **Quote evidence** | At least one real value, such as an address, port, count or file name | Evidence mentioned, not quoted | No evidence |
+| **Give a deviation or limitation** | Says what differed, or what the test could not show | "Some errors occurred" | Not mentioned |
+| **Use your own words** | Matches your own output | Close to the model wording | Copied |
+
+### Sentence plan
+
+1. **What was verified**, matching the Aim.
+2. **The key evidence**, with a real value.
+3. **Pass or fail** for each part.
+4. **A deviation or limitation.**
+5. *(Optional)* **What it means for security.**
+
+::: {.callout-tip collapse="true" title="See one weak and one complete example"}
+These use a made-up task, checking that a web server is running, so you cannot reuse them.
+
+**Weak:** "Thus the web server was checked and the output was verified successfully."
+
+**Complete:** "The web server on the target machine `192.168.56.20` was confirmed to be running and reachable from the workstation. `curl -I` returned `HTTP/1.1 200 OK`, and `ss -tln` on the target showed port 80 listening. Both checks passed. The first attempt was refused because Apache had not been started, and starting the service fixed it. The test shows that the server answers, not that it is secure."
+:::
+
+## Before you submit
+
+- [ ] All five sections are present and in order on the right page
+- [ ] Both machine addresses and the tool versions are written down
+- [ ] The left page has the **actual** output I obtained for each step
+- [ ] Deviations are explained, or "None observed" is written
+- [ ] The Result has 3 to 5 sentences and quotes a real value
+- [ ] No real passwords or private data appear anywhere

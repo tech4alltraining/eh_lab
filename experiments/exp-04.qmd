@@ -1,0 +1,222 @@
+---
+title: "Exp 04 · Footprinting with WHOIS & DNS"
+wave: 2
+periods: 3
+---
+
+{{< expcard >}}
+
+::: {.callout-important title="Scope for this experiment"}
+Look up only **`example.com`** and **`iana.org`**, or a domain your instructor names for today. Both belong to organisations that run the internet's naming system. Do not look up private individuals, and do not scan or connect to any address you find. See [the legal scope](/index.qmd#legal-scope).
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+**Footprinting** means collecting information about an organisation's systems before a test. It is the first stage of an authorised security test, and also what an attacker does first. A defender does it to learn **what outsiders can already see**.
+
+| | Passive | Active |
+|---|---|---|
+| **What you do** | Read public records held by others | Send traffic to the target's own machines |
+| **Example** | WHOIS, asking your usual DNS server | Port scanning (Experiment 5) |
+| **Does the target notice?** | Normally not | Possibly, in its logs |
+
+This experiment is passive. One exception is asking the domain's *own* name server directly, as in step 6. That server can log the question, although answering such questions is its normal job.
+
+**WHOIS** is a public record of who registered a domain name, through which company (the **registrar**), and when. Personal details are often hidden for privacy.
+
+**DNS** (Domain Name System) turns names into addresses. It stores several kinds of **record**:
+
+| Record | Tells you | Why a tester cares |
+|---|---|---|
+| **A** | The IPv4 address of a name | Where the service is |
+| **AAAA** | The IPv6 address (the newer, longer kind) | A second route that is often forgotten |
+| **NS** | The name servers responsible for the domain | Who runs its DNS |
+| **MX** | The mail servers | Who handles its email |
+| **TXT** | Free text, often email security rules (SPF) | May reveal the services in use |
+| **SOA** | The main name server and a serial number | Who manages the domain, and when it changed |
+| **PTR** | The name for an address (reverse lookup) | May reveal a machine's purpose |
+
+**Authoritative or not?** The domain's own name servers give *authoritative* answers. Your usual DNS server gives a remembered copy, called a **cached** answer. **TTL** here is the number of seconds for which the copy may be kept.
+
+### Command cheat sheet
+
+| Task | Command |
+|---|---|
+| Registration record | `whois example.com` |
+| Simple lookup | `nslookup example.com` |
+| Lookup of one record type | `nslookup -type=MX iana.org` |
+| Detailed lookup | `dig example.com A` |
+| Only the answer | `dig +short example.com NS` |
+| Ask one particular server | `dig @SERVER example.com A` |
+| Address to name | `dig -x ADDRESS` |
+
+`nslookup` is simple and also exists on Windows. `dig` shows more detail and is better for evidence.
+
+### Safe practice
+
+```bash
+nslookup localhost
+dig +short example.com A
+```
+
+- `nslookup localhost` — turns the name `localhost` into its address, a quick check that name lookups work.
+- `dig +short example.com A` — asks for the IPv4 (`A`) address of example.com and prints only the answer (`+short`).
+
+### Quick self-check
+
+1. Is a WHOIS lookup passive or active?
+2. Which record tells you where a domain's email goes?
+3. An answer is marked *Non-authoritative*. Is it wrong?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. Passive. You ask a public registry, not the target.
+2. MX.
+3. No. It is a cached copy from your DNS server. It is usually right, but may be slightly old.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 4: Passive footprinting using whois, nslookup and dig**
+
+### 2. Aim
+
+To collect and interpret the public registration and DNS records of an approved domain using `whois`, `nslookup` and `dig`, and to suggest how an organisation can reduce the information it exposes.
+
+### 3. Procedure
+
+All steps are on the **[workstation]**, which needs internet access.
+
+1. Write today's approved domain in your record. This page uses `example.com`.
+
+2. Install the tools.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y whois bind9-dnsutils
+   ```
+
+3. Read the registration record and pick out the useful lines.
+
+   ```bash
+   whois example.com | grep -iE 'domain name|registrar:|creation date|expiry date|name server|dnssec'
+   ```
+
+4. Look up the address with `nslookup`, then the mail servers of a domain that has some.
+
+   ```bash
+   nslookup example.com
+   nslookup -type=MX iana.org
+   ```
+
+5. Collect the main record types with `dig`.
+
+   ```bash
+   for type in A AAAA NS MX TXT SOA; do
+     echo "== $type"
+     dig +noall +answer example.com $type
+   done
+   ```
+
+6. Compare a cached answer with an authoritative one. The first command finds a name server, and the second asks it directly.
+
+   ```bash
+   dig example.com A | grep flags
+   ns=$(dig +short example.com NS | head -n 1)
+   echo "Asking $ns"
+   dig @"$ns" example.com A | grep flags
+   ```
+
+   Look for `aa`, which means *authoritative answer*.
+
+7. Do a reverse lookup on an address used by a well-known public DNS service.
+
+   ```bash
+   dig +short -x 8.8.8.8
+   ```
+
+8. Save your evidence with the date and time. DNS records change, so the time matters.
+
+   ```bash
+   mkdir -p ~/evidence
+   { date; dig +noall +answer example.com A; dig +noall +answer example.com NS; } | tee ~/evidence/exp04-dns.txt
+   ```
+
+9. Complete this table in your manual. The last column is the point of the experiment.
+
+   | Finding | Source | What an outsider learns | How to reduce the exposure |
+   |---|---|---|---|
+   | | | | |
+
+| If this happens | Do this |
+|---|---|
+| `whois` shows nothing or times out | Some networks block its port, TCP 43. Use the lookup page at `https://lookup.icann.org` and record the change |
+| `status: NXDOMAIN` | The name does not exist. Check the spelling |
+| `status: SERVFAIL` or *connection timed out* | Your DNS server has a problem. Repeat the DNS checks from Experiment 1 |
+| An empty answer with `NOERROR` | The name exists but has no record of that type. This is a valid finding |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 3 | `whois example.com` | Registrar, creation date, expiry date and name servers |
+| 4 | `nslookup example.com` | One or more addresses under *Non-authoritative answer* |
+| 4 | `nslookup -type=MX iana.org` | Mail servers, each with a priority number |
+| 5 | `dig … NS` | Two or more name servers |
+| 6 | `dig @"$ns" …` | The flags include `aa`; the first query does not have it |
+| 7 | `dig +short -x 8.8.8.8` | `dns.google.` |
+
+**Step 3** (illustrative and shortened)
+
+```text
+   Domain Name: EXAMPLE.COM
+   Registrar: RESERVED-Internet Assigned Numbers Authority
+   Creation Date: 1995-08-14T04:00:00Z
+   Registry Expiry Date: <a future date>
+   Name Server: ELLIOTT.NS.CLOUDFLARE.COM
+   Name Server: HERA.NS.CLOUDFLARE.COM
+```
+
+**Step 5** (looked up on 27 December 2026)
+
+```text
+== A
+example.com.     132    IN  A     104.20.23.154
+example.com.     132    IN  A     172.66.147.243
+== AAAA
+example.com.     56     IN  AAAA  2606:4700:9c65:72db:f23b:568:ef6b:ff98
+== NS
+example.com.     86400  IN  NS    elliott.ns.cloudflare.com.
+example.com.     86400  IN  NS    hera.ns.cloudflare.com.
+== MX
+example.com.     300    IN  MX    0 .
+== TXT
+example.com.     300    IN  TXT   "v=spf1 -all"
+[...]
+```
+
+**How to read it.** The number in the second column is the TTL in seconds. `MX 0 .` is a special value that means "this domain accepts no email". `v=spf1 -all` means "no server may send email for this domain". Together they stop others from misusing the name for email.
+
+**Step 6**
+
+```text
+;; flags: qr rd ra; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+Asking elliott.ns.cloudflare.com.
+;; flags: qr aa rd; QUERY: 1, ANSWER: 2, AUTHORITY: 0, ADDITIONAL: 1
+```
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** Public information about `example.com` was collected without sending any traffic to its web server. `whois` gave the registrar, the creation date and two name servers, and `dig` returned its A, AAAA, NS, MX and TXT records. The `aa` flag confirmed that the second answer came from an authoritative server, so all lookups passed. The records show who hosts the domain's DNS and that it does not use email. The findings are correct only for the time of the lookup, because DNS records change.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: `whois`, `nslookup`, `dig`, authoritative check
+- [ ] **Key artifact:** the registrar, one name server and one DNS record, with the lookup time
+- [ ] **Deviation or limitation:** for example, addresses different from the sample, or hidden contact details
+- [ ] One suggestion for reducing exposed information

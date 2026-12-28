@@ -1,0 +1,222 @@
+---
+title: "Exp 06 · Host discovery & ping sweeps"
+wave: 2
+periods: 3
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+::: {.callout-warning title="A sweep contacts every address in the range"}
+One wrong digit would sweep someone else's network. The only range allowed is **`192.168.56.0/24`**. Step 2 checks it before any sweep.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+Before you test or protect a network, you need to know **which machines are on it**. Finding them is called **host discovery**. A **ping sweep** asks every address in a range whether it is in use, like knocking on every door in a street.
+
+Two different questions can be used:
+
+| | ICMP echo ("ping") | ARP |
+|---|---|---|
+| **The question** | "Are you there?" | "Who has this IP address? Tell me your hardware address" |
+| **Works across routers?** | Yes | No, only on the local network |
+| **Can a machine ignore it?** | Yes, easily | Not if it wants to use the network |
+| **Best for** | Distant networks | Your own local network (LAN) |
+
+**ARP** (Address Resolution Protocol) finds the **MAC address**, the hardware address of a network card, that belongs to an IP address. Machines on the same LAN need it before they can send each other anything, so a working machine must answer. For this reason, ARP finds machines that ignore ping.
+
+**CIDR notation** writes a range as an address and a prefix:
+
+| Range | Addresses in it |
+|---|---|
+| `192.168.56.20/32` | 1 |
+| `192.168.56.16/28` | 16 (`.16` to `.31`) |
+| `192.168.56.0/24` | 256 |
+
+Each step down in the prefix doubles the range. A `/23` has 512 addresses, and a `/16` has 65,536.
+
+### Command cheat sheet
+
+| Task | Command |
+|---|---|
+| Ping one machine | `ping -c 4 192.168.56.20` |
+| List a range **without sending anything to it** | `nmap -sL -n 192.168.56.16/28` |
+| Sweep a range, no port scan | `sudo nmap -sn 192.168.56.0/24` |
+| Force ICMP instead of ARP | `sudo nmap -sn -PE --disable-arp-ping …` |
+| Show why a host is "up" | add `--reason` |
+| Leave out an address | add `--exclude 192.168.56.1` |
+| Show known MAC addresses | `ip neigh` |
+
+`-n` means "do not look up names". Without it, Nmap asks a DNS server about the addresses.
+
+::: {.callout-note title="sudo changes the method"}
+With `sudo`, Nmap uses ARP on the local network. Without `sudo`, it cannot build ARP packets, so it tries normal connections to ports 80 and 443 instead. The two may give different results.
+:::
+
+### Safe practice
+
+`-sL` only prints the addresses. Use it to check a range before you sweep it.
+
+```bash
+nmap -sL -n 192.168.56.16/28
+```
+
+- `nmap -sL -n 192.168.56.16/28` — only lists (`-sL`) the 16 addresses in the range, without looking up names (`-n`), and sends nothing to them.
+
+### Quick self-check
+
+1. How many addresses are in `192.168.56.0/28`?
+2. A machine does not answer `ping`. Is it switched off?
+3. Why can ARP not find a machine on another network?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. 16, from `.0` to `.15`.
+2. Not necessarily. It may be set to ignore ping, or a firewall may block it.
+3. Routers do not pass ARP messages on. ARP works only within one local network.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 6: Host discovery using ping and Nmap ping sweeps**
+
+### 2. Aim
+
+To discover the live machines on the lab subnet using `ping` and Nmap ping sweeps, and to compare ARP and ICMP discovery against a machine that ignores ping.
+
+### 3. Procedure
+
+1. **[workstation]** Confirm the interface and the network.
+
+   ```bash
+   ip -br addr
+   ip route get 192.168.56.20
+   ```
+
+2. **[workstation]** Check the range **before** sweeping. Nothing is sent to these addresses.
+
+   ```bash
+   nmap -sL -n 192.168.56.0/24 | head -n 4
+   nmap -sL -n 192.168.56.0/24 | tail -n 2
+   ```
+
+   Every address must start with `192.168.56.`.
+
+3. **[workstation]** Ping the target, then an address that is not in use.
+
+   ```bash
+   ping -c 3 192.168.56.20
+   ping -c 3 192.168.56.99
+   ```
+
+4. **[workstation]** Sweep the lab subnet and save the result.
+
+   ```bash
+   mkdir -p ~/evidence
+   sudo nmap -sn -n --reason -oN ~/evidence/exp06-arp.txt 192.168.56.0/24
+   ```
+
+5. **[workstation]** Compare the MAC addresses with those the system already knows. Replace `enp0s8` with your own lab interface (Experiment 1).
+
+   ```bash
+   ip neigh show dev enp0s8
+   ```
+
+6. **[workstation]** Sweep a small part of the range using ICMP only.
+
+   ```bash
+   sudo nmap -sn -n --reason -PE --disable-arp-ping 192.168.56.16/28
+   ```
+
+7. **[target]** Tell the target to ignore ping. This setting is lost at restart.
+
+   ```bash
+   sudo sysctl -w net.ipv4.icmp_echo_ignore_all=1
+   ```
+
+8. **[workstation]** Test the target in three ways.
+
+   ```bash
+   ping -c 3 192.168.56.20
+   sudo nmap -sn -n --reason -PE --disable-arp-ping 192.168.56.20
+   sudo nmap -sn -n --reason 192.168.56.20
+   ```
+
+9. **[target]** Restore the normal setting, then ping once more from the **[workstation]**.
+
+   ```bash
+   sudo sysctl -w net.ipv4.icmp_echo_ignore_all=0
+   ```
+
+| If this happens | Do this |
+|---|---|
+| Every address seems to be up | You may be sweeping through the NAT connection. Stop and repeat step 1 |
+| The sweep finds only the workstation | Is the target on? Are both machines on the lab network, not the college network? |
+| No MAC addresses are shown | You left out `sudo` |
+| An unknown host appears | It may be another lab machine, or a DHCP server at an address such as `192.168.56.100`. Record it and identify it |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 2 | `nmap -sL -n …` | 256 addresses listed, 0 hosts up |
+| 3 | `ping -c 3 192.168.56.99` | 0 received, `Destination Host Unreachable` |
+| 4 | `sudo nmap -sn … /24` | Host, workstation and target up, reason `arp-response` |
+| 6 | ICMP sweep of `/28` | The target up, reason `echo-reply` |
+| 8 | `ping`, ping ignored | 100% packet loss |
+| 8 | Nmap with ICMP only | `Host seems down` |
+| 8 | Nmap with ARP | `Host is up`, reason `arp-response` |
+
+**Step 4**
+
+```text
+$ sudo nmap -sn -n --reason 192.168.56.0/24
+Nmap scan report for 192.168.56.1
+Host is up, received arp-response (0.00021s latency).
+MAC Address: 0A:00:27:00:00:00 (Unknown)
+Nmap scan report for 192.168.56.20
+Host is up, received arp-response (0.00048s latency).
+MAC Address: 08:00:27:4E:11:20 (network interface vendor)
+Nmap scan report for 192.168.56.10
+Host is up, received localhost-response.
+Nmap done: 256 IP addresses (3 hosts up) scanned in 1.98 seconds
+```
+
+**Step 8**
+
+```text
+$ ping -c 3 192.168.56.20
+3 packets transmitted, 0 received, 100% packet loss, time 2050ms
+
+$ sudo nmap -sn -n --reason -PE --disable-arp-ping 192.168.56.20
+Note: Host seems down. If it is really up, but blocking our ping probes, try -Pn
+Nmap done: 1 IP address (0 hosts up) scanned in 2.04 seconds
+
+$ sudo nmap -sn -n --reason 192.168.56.20
+Host is up, received arp-response (0.00039s latency).
+Nmap done: 1 IP address (1 host up) scanned in 0.03 seconds
+```
+
+**Inventory to complete in your manual**
+
+| IP address | MAC address | Which machine is it? | Expected on this network? |
+|---|---|---|:--:|
+| | | | |
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** A sweep of the authorised subnet `192.168.56.0/24` found three live hosts, and each was identified from its address. When the target was set to ignore ping, both `ping` and the ICMP-only scan reported it as down, but ARP discovery still reported `Host is up`. All checks passed, and they show that a missing ping reply does not prove that a machine is off. ARP discovery is therefore more reliable on a local network. It cannot be used across a router, so distant networks need other methods.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: ping, ARP sweep, ICMP sweep, ping-ignored test
+- [ ] **Key artifact:** the number of hosts up, and the `arp-response` line for the target
+- [ ] **Deviation or limitation:** for example, an extra host such as `192.168.56.100`
+- [ ] The target answers ping again

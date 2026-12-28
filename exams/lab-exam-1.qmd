@@ -1,0 +1,29 @@
+---
+title: "Lab Exam I"
+wave: 2
+---
+
+{{< status exam >}} **1.5 periods · after Experiment 6 · covers CO1 and CO2 (Experiments 1–6)**
+
+Your instructor will announce the date, the format and the marks.
+
+## Be ready to
+
+- [ ] Show a machine's address, gateway and DNS server, and find out why a connection fails (Exp 1)
+- [ ] Scan a folder for malware, quarantine a file and apply updates (Exp 2)
+- [ ] Create a user, add the user to a group and set a password policy (Exp 3)
+- [ ] Look up a domain with `whois`, `nslookup` and `dig`, and explain the records (Exp 4)
+- [ ] Scan a lab target with Nmap and explain *open*, *closed* and *filtered* (Exp 5)
+- [ ] Find the live machines on the lab subnet and explain ARP and ICMP discovery (Exp 6)
+
+## Practise like this
+
+1. Choose one experiment and close this website.
+2. Write the Aim from memory, then carry out the procedure using only `man` pages and `--help`.
+3. Write the Result in 3 to 5 sentences and check it against the [rubric](/manual-guide.qmd#result-section-rubric).
+
+## Before the exam
+
+- Finish and submit your records for Experiments 1–6.
+- Make sure your machine and the assigned target are on and reachable (ping the target and open its web page).
+- Remember that the [scope rules](/index.qmd#legal-scope) apply in the exam too: scan only the target you are given.

@@ -1,0 +1,77 @@
+/*-- scss:rules --*/
+
+// Status badges
+.status {
+  display: inline-block;
+  padding: 0.1em 0.65em;
+  border-radius: 1em;
+  font-size: 0.78em;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #fff;
+}
+.status-published { background: #1a7340; }
+.status-upcoming  { background: #5c6670; }
+.status-exam      { background: #b02a37; }
+.status-open      { background: #6741a6; }
+
+.expcard {
+  margin: 0 0 1.25rem;
+  p { margin: 0; }
+}
+
+// Part A (learn) and Part B (write in the manual) must look different.
+section.prelab,
+section.record {
+  margin: 2rem 0;
+  padding: 0.25rem 1.25rem 1rem;
+  border-radius: 6px;
+
+  > h2 { border-bottom: 0; }
+}
+section.prelab {
+  border: 2px dashed #3b7ea8;
+  background: rgba(59, 126, 168, 0.07);
+}
+section.record {
+  border: 2px solid #a8702a;
+  background: rgba(168, 112, 42, 0.07);
+
+  > h2::after {
+    content: "write this in your manual";
+    display: inline-block;
+    margin-left: 0.75rem;
+    padding: 0.2em 0.7em;
+    border-radius: 1em;
+    background: #8a5a1c;
+    color: #fff;
+    font-size: 0.45em;
+    vertical-align: middle;
+  }
+}
+
+// Printing an experiment gives the record only, not the tutorial.
+@media print {
+  section.prelab { display: none; }
+  section.record { border: 0; background: none; }
+}
+
+// On phones, a wide table scrolls by itself instead of widening the page.
+@media (max-width: 767px) {
+  main table.table { display: block; overflow-x: auto; }
+  section.prelab, section.record { padding-left: 0.75rem; padding-right: 0.75rem; }
+}
+
+// Blank record sheet in the manual guide: a printable form, not a code block.
+.record-sheet {
+  border: 1px solid #b5b5b5;
+  border-radius: 6px;
+  padding: 0.5rem 1.5rem 1.5rem;
+  background: rgba(0, 0, 0, 0.015);
+
+  h4 { margin-top: 1.4rem; }
+  table { width: 100%; }
+  // give the empty form rows room to write in
+  td:empty::after { content: "\00a0"; }
+  tbody tr { height: 2.2rem; }
+}

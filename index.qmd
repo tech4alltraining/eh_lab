@@ -1,0 +1,123 @@
+---
+title: "6158 · Ethical Hacking Lab"
+subtitle: "Diploma in Computer Hardware Engineering / Cyber Forensics and Information Security · Semester 6 · 45 periods"
+---
+
+::: {.callout-important title="Ethics, lab safety and legal scope: read this first" icon="true"}
+**Ethical hacking means testing a system with its owner's permission, so that it can be made safer.** The same command is a lab exercise on your own machine and may be a crime on someone else's.
+
+- **Only** use your own lab machine and the target your instructor assigns, on the lab network `192.168.56.0/24`.
+- **Never** scan, capture traffic from, guess passwords on, or connect to a network or account without authorisation. This includes the college network, hostel Wi-Fi, a friend's phone and public websites.
+- **Stop and tell your instructor** if you reach a machine or see data you did not expect.
+- **Do not keep or share** other people's data: no passwords, messages, or network names and addresses that are not yours.
+
+If you are not sure you have permission, you do not have it. The full rules are in [Legal scope and lab rules](#legal-scope).
+:::
+
+## Where to begin
+
+You need no earlier knowledge of networking, Linux or security. Each term is explained when it first appears.
+
+1. Learn about [your machine and the assigned target](#the-lab-machines) on the lab network.
+2. Read the [Lab manual guide](manual-guide.qmd) and copy the blank record sheet.
+3. New to the Linux terminal? Warm up with [Experiment 0](experiments/exp-00.qmd), then start [Experiment 1](experiments/exp-01.qmd).
+
+Every experiment page has two parts that look different on purpose:
+
+| Part | What it is for | Goes in your manual? |
+|---|---|---|
+| **Part A: Pre-Lab Tutorial & Warmup** (blue, dashed border) | Learning the ideas before the lab | **No** |
+| **Part B: Lab Manual Record** (brown, solid border) | The five sections you must record | **Yes**, in your own words with your own output |
+
+## Experiments and release status
+
+Experiments open in four waves. A title you cannot click is still locked.
+
+| Exp | Title | Periods | Status |
+|:--:|---|:--:|:--:|
+| | **Wave 1 · network commands and malware countermeasures** | | |
+| 0 | [Basic Linux commands](experiments/exp-00.qmd) *(primer)* | – | {{< status 1 >}} |
+| 1 | [IPv4 & network commands](experiments/exp-01.qmd) | 3 | {{< status 1 >}} |
+| 2 | [Antivirus & OS patching](experiments/exp-02.qmd) | 3 | {{< status upcoming >}} |
+| 3 | [Users & strong passwords](experiments/exp-03.qmd) | 3 | {{< status upcoming >}} |
+| | **Wave 2 · footprinting and port scanning** | | |
+| 4 | [Footprinting with WHOIS & DNS](experiments/exp-04.qmd) | 3 | {{< status 2 >}} |
+| 5 | [Port scanning with Nmap](experiments/exp-05.qmd) | 4 | {{< status 2 >}} |
+| 6 | [Host discovery & ping sweeps](experiments/exp-06.qmd) | 3 | {{< status 2 >}} |
+| – | [Lab Exam I](exams/lab-exam-1.qmd) | 1.5 | {{< status exam >}} |
+| | **Wave 3 · password auditing and firewall** | | |
+| 7 | [Password auditing & defences](experiments/exp-07.qmd) | 3 | {{< status 3 >}} |
+| 8 | [Traffic analysis with Wireshark](experiments/exp-08.qmd) | 4 | {{< status 3 >}} |
+| 9 | [Host firewall, verified with Wireshark](experiments/exp-09.qmd) | 4 | {{< status 3 >}} |
+| | **Wave 4 · wireless network and hardening** | | |
+| 10 | [Secure Wi-Fi & lawful survey](experiments/exp-10.qmd) | 3 | {{< status 4 >}} |
+| 11 | [Wireless MAC filtering](experiments/exp-11.qmd) | 3 | {{< status 4 >}} |
+| 12 | [Network hardening capstone](experiments/exp-12.qmd) | 3 | {{< status 4 >}} |
+| – | [Lab Exam II](exams/lab-exam-2.qmd) | 1.5 | {{< status exam >}} |
+| | **Group work** | | |
+| – | [Open-ended experiments](open-ended/index.qmd) | 3 | {{< status open-ended >}} |
+
+**What the badges mean:** {{< status published >}} open now · {{< status upcoming >}} opens in a later wave · {{< status exam >}} assessment point · {{< status open-ended >}} group project.
+
+## The lab machines {#the-lab-machines}
+
+You work at your own **dedicated lab machine**. Some experiments also need a **target**: a second machine on the lab network that your instructor assigns for the day. Your instructor prepares the target with the services an experiment needs, such as a remote-login service (SSH) and a web server.
+
+| Role | Example address | Used for |
+|---|---|---|
+| **Your machine** (shown as `[workstation]`) | `192.168.56.10` | Where you type most commands |
+| **Target** (shown as `[target]`) | `192.168.56.20` | The assigned machine you are allowed to test |
+| Lab network | `192.168.56.0/24` | The private lab LAN |
+
+In every experiment, **[workstation]** means your own machine and **[target]** means the assigned target. The examples use the subnet `192.168.56.0/24`; if your lab uses other addresses, write yours in your manual and use them instead. Each experiment lists the extra tools it needs and installs them.
+
+::: {.callout-warning title="Only the machine you are given"}
+Test only your own machine and the target you were assigned today. A classmate's machine you were *not* assigned is out of scope, just like any outside network.
+:::
+
+## Legal scope and lab rules {#legal-scope}
+
+**Authorisation** means that the owner of a system has agreed, before you start, to what you will test, how, and when. This course gives you authorisation for your own lab machine and for the target your instructor assigns. It gives you nothing else.
+
+| Allowed | Not allowed |
+|---|---|
+| Scanning your machine and the assigned target | Scanning the college, hostel, home-provider or any public network |
+| Capturing traffic on the lab network | Capturing other people's traffic on shared Wi-Fi |
+| Auditing sample passwords you made for the lab | Guessing or testing real passwords, including a friend's "for fun" |
+| Noting the lab access point's signal | Joining, or trying the password of, any other network |
+| WHOIS and DNS lookups for the domains named in Experiment 4 | Collecting personal details about real people |
+
+Unauthorised access is an offence in most countries. In India, for example, Sections 43 and 66 of the Information Technology Act, 2000 cover unauthorised access to computers. College rules apply as well. This course is guidance for the lab, not legal advice.
+
+**Before every session**
+
+- [ ] The machine I am testing is the target assigned for today's experiment
+- [ ] I am on the lab network, not the college network
+- [ ] I have noted the original settings so I can undo my changes
+- [ ] I know who to call if something unexpected happens
+
+**After every session**
+
+- [ ] I have undone the changes listed in the clean-up step
+- [ ] I have removed other people's names and addresses from my notes and screenshots
+
+## Course outcomes
+
+| Outcome | By the end you can | Periods |
+|:--:|---|:--:|
+| CO1 | Experiment with network commands and suggest countermeasures for malware | 9 |
+| CO2 | Use different tools for footprinting and port scanning | 10 |
+| CO3 | Use tools for password auditing and a software firewall | 11 |
+| CO4 | Construct a wireless network system with MAC filtering | 12 |
+| | Lab exams | 3 |
+
+## Notes on the syllabus wording
+
+- **Linux names.** The syllabus lists `tracert` and `netstat`. On Linux, `tracert` is called `traceroute` or `tracepath`, and `ss` has replaced `netstat`. Experiment 1 covers both.
+- **"Construct a software firewall using wireshark".** Wireshark *shows* traffic; it cannot block it. Experiment 9 builds the firewall with Linux tools and uses Wireshark to prove that it works.
+
+## Books
+
+- **T1:** Michael T. Simpson, Kent Backman, James Corley, *Hands-On Ethical Hacking and Network Defense*, 2nd edition
+- **R1:** W. Stallings, *Data and Computer Communications*
+- **R2:** W. Stallings, *Cryptography and Network Security: Principles and Practice*

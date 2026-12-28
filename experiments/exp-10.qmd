@@ -1,0 +1,309 @@
+---
+title: "Exp 10 · Secure Wi-Fi & lawful survey"
+wave: 4
+periods: 3
+---
+
+{{< expcard >}}
+
+::: {.callout-important title="Scope for this experiment"}
+- Join **only** the lab access point that you or your instructor set up.
+- A survey means **listening to what access points announce publicly**. Never try to join, guess the password of, or disturb any other network.
+- Survey only the area your instructor has approved, on foot.
+- Network names and hardware addresses can reveal where people live. **Remove everyone else's** from your manual and screenshots.
+
+See [the legal scope](/index.qmd#legal-scope).
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+A wired network stops at the cable. **Wi-Fi is radio**, so it passes through walls and anyone nearby can receive it. Two protections are needed: only the right people may join, and nobody else can read the traffic.
+
+| Word | Meaning |
+|---|---|
+| **Access point (AP)** | The device that provides the Wi-Fi network |
+| **SSID** | The network's name |
+| **BSSID** | The hardware address of the access point's radio |
+| **Beacon** | A short announcement that an AP sends about 10 times a second: "I am here, this is my name, these are my settings" |
+| **Channel** | The slice of radio frequency in use. In the 2.4 GHz band, 1, 6 and 11 do not overlap |
+| **Signal (dBm)** | Strength, as a negative number. −40 is strong and −80 is weak |
+| **Passphrase** | The Wi-Fi password |
+
+**The security standards**
+
+| Standard | Use it? | Why |
+|---|---|---|
+| Open (no password) | No | Traffic between device and AP is normally not encrypted |
+| WEP | Never | Broken many years ago |
+| WPA (first version) | No | Outdated |
+| **WPA2-Personal** (AES/CCMP) | Yes, with a long passphrase | Someone who records a device joining can guess weak passphrases offline |
+| **WPA3-Personal** (SAE) | **Best choice** | Every guess needs contact with the AP, so offline guessing does not work |
+
+This links to Experiment 7: a short WPA2 passphrase has the same weakness as a fast, stolen hash.
+
+**Wardriving** means moving through an area and recording which wireless networks can be received. When it is approved and only listens, it is a **wireless survey**. Organisations use surveys to find weak settings, poor coverage and **rogue access points**, which are ones that nobody approved. Trying to join someone else's network is no longer a survey. It is unauthorised access.
+
+### Command cheat sheet
+
+| Task | Command |
+|---|---|
+| Show Wi-Fi interfaces | `iw dev` |
+| List visible networks | `nmcli -f SSID,BSSID,CHAN,SIGNAL,SECURITY device wifi list` |
+| Detailed scan | `sudo iw dev wlan0 scan` |
+| Is the radio switched off? | `rfkill list` |
+| Connection details | `iw dev wlan1 link` |
+
+`nmcli` shows the signal as a percentage from 0 to 100. `iw` shows it in dBm.
+
+### Safe practice
+
+```bash
+iw dev
+rfkill list
+```
+
+- `iw dev` — lists the Wi-Fi interfaces on the machine.
+- `rfkill list` — shows whether any radio (Wi-Fi, Bluetooth) is switched off in software.
+
+If `iw dev` prints nothing, the machine has no Wi-Fi card. This is common on a wired lab machine. Use Option B below.
+
+### Quick self-check
+
+1. Is hiding the SSID good security?
+2. Why is a long passphrase important with WPA2?
+3. During an approved survey you see an open network called "Free_WiFi". May you join it to check?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. No. Devices still reveal the name when they connect. It only makes the network harder to use.
+2. Someone who records a device joining can test guesses offline, as fast as their computer allows.
+3. No. Seeing it is part of the survey. Joining it needs its owner's permission.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 10: Construction of a password-protected wireless network and authorised wireless survey**
+
+### 2. Aim
+
+To construct a wireless network protected by WPA2 or WPA3, to verify its security settings from a client, and to carry out and document a lawful, listen-only wireless survey.
+
+### 3. Procedure
+
+Choose **one** option and state it in your record.
+
+| | Option A: real equipment | Option B: simulated radios |
+|---|---|---|
+| **You need** | A spare router or AP, and a Linux laptop or USB Wi-Fi adapter | Only your own lab machine |
+| **How** | Settings page of the router | `mac80211_hwsim`, a Linux module that creates virtual Wi-Fi cards |
+| **Limit** | Uses the real airwaves | No real signal, so the walking survey is done as a group |
+
+#### Before you start
+
+1. Choose the network name `EHLAB-` followed by your group number, for example `EHLAB-07`.
+2. Make up a lab-only passphrase of at least 16 characters. This page shows `<your-lab-passphrase>` in its place.
+3. Install the tools on the **[workstation]**.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y iw hostapd network-manager
+   ```
+
+#### Option A: real access point
+
+4. Connect the AP to **your laptop only**, not to the college network. Open its settings page. The address is usually on its label.
+5. Apply these settings and tick them off in your record.
+
+   | Setting | Value |
+   |---|---|
+   | Administrator password | Changed from the default |
+   | Firmware (the AP's own software) | Updated |
+   | SSID | `EHLAB-NN` |
+   | Security | WPA3-Personal, or WPA2-Personal (AES) if a device does not support WPA3 |
+   | Passphrase | Your lab passphrase |
+   | WPS (push-button joining) | Off |
+   | Remote administration | Off |
+
+6. Connect your Linux client. `--ask` keeps the passphrase out of the command history.
+
+   ```bash
+   nmcli --ask device wifi connect EHLAB-07
+   ```
+
+   Continue at step 11.
+
+#### Option B: simulated radios
+
+7. Create three virtual Wi-Fi cards.
+
+   ```bash
+   sudo modprobe mac80211_hwsim radios=3
+   iw dev | grep -E 'Interface|addr'
+   ```
+
+   If the module is not found, run `sudo apt install -y linux-modules-extra-$(uname -r)` and try again. This page uses `wlan0` as the AP and `wlan1` as the client. Change the names if yours differ.
+
+8. Write the AP's configuration. Replace the passphrase on its line.
+
+   ```bash
+   mkdir -p ~/ehlab && chmod 700 ~/ehlab
+   cat > ~/ehlab/hostapd.conf <<'EOF'
+   interface=wlan0
+   driver=nl80211
+   ssid=EHLAB-07
+   hw_mode=g
+   channel=6
+   ieee80211n=1
+   wmm_enabled=1
+   auth_algs=1
+   # wpa=2 and CCMP mean WPA2 with AES
+   wpa=2
+   wpa_key_mgmt=WPA-PSK
+   rsn_pairwise=CCMP
+   wpa_passphrase=<your-lab-passphrase>
+   EOF
+   chmod 600 ~/ehlab/hostapd.conf
+   ```
+
+9. Start the AP in **terminal 1** and leave it running.
+
+   ```bash
+   sudo nmcli device set wlan0 managed no
+   sudo hostapd ~/ehlab/hostapd.conf
+   ```
+
+10. In **terminal 2**, create the client's connection and start it. The client gets a fixed address because this AP does not hand out addresses.
+
+    ```bash
+    nmcli connection add type wifi ifname wlan1 con-name ehlab-client1 ssid EHLAB-07 wifi-sec.key-mgmt wpa-psk ipv4.method manual ipv4.addresses 192.168.57.11/24 ipv6.method disabled
+    nmcli --ask connection up ehlab-client1
+    ```
+
+#### Both options
+
+11. Verify the security from the client's side.
+
+    ```bash
+    nmcli -f SSID,CHAN,SIGNAL,SECURITY device wifi list
+    iw dev wlan1 link
+    ```
+
+    With Option A, use your own interface name in place of `wlan1`.
+
+12. Check that a **wrong** passphrase is refused.
+
+    ```bash
+    nmcli connection down ehlab-client1
+    nmcli connection modify ehlab-client1 wifi-sec.psk 'wrong-passphrase-1'
+    nmcli connection up ehlab-client1
+    nmcli connection modify ehlab-client1 wifi-sec.psk '<your-lab-passphrase>'
+    nmcli connection up ehlab-client1
+    ```
+
+    With Option A, use the name of your own connection, from `nmcli connection show`.
+
+#### Authorised survey
+
+13. Complete this checklist **before** you start.
+
+    - [ ] The instructor has approved the area, date and time
+    - [ ] We are on foot and stay in the approved area
+    - [ ] We only listen. No joining, no passwords, no other tools
+    - [ ] Other people's network names and addresses will be removed
+
+14. At three or more places, record your **own** AP's signal. If there is no Wi-Fi card in your group, use the class laptop.
+
+    ```bash
+    nmcli -f SSID,CHAN,SIGNAL,SECURITY device wifi list --rescan yes | grep -E 'SSID|EHLAB'
+    ```
+
+15. Count the security types in the area **without** recording names.
+
+    ```bash
+    nmcli -t -f SECURITY device wifi list | sort | uniq -c
+    ```
+
+16. Clean up Option B. Press `Ctrl+C` in terminal 1 first. Skip this if you are going straight on to Experiment 11.
+
+    ```bash
+    nmcli connection delete ehlab-client1
+    sudo modprobe -r mac80211_hwsim
+    ```
+
+| If this happens | Do this |
+|---|---|
+| `hostapd`: *Could not configure driver mode* | NetworkManager is still using `wlan0`. Repeat the first command of step 9 |
+| `rfkill: WLAN soft blocked` | Run `sudo rfkill unblock wlan` |
+| `hostapd`: *invalid WPA passphrase length* | A passphrase must have 8 to 63 characters |
+| The client does not see `EHLAB-07` | Is terminal 1 still running? Run `nmcli device wifi rescan` |
+
+::: {.callout-note collapse="true" title="Extension: WPA3 in Option B"}
+In `hostapd.conf`, set `wpa_key_mgmt=SAE` and add `ieee80211w=2`, which protects management messages as WPA3 requires. On the client, use `wifi-sec.key-mgmt sae`. Then compare the `SECURITY` column with the WPA2 result.
+:::
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 7 | `iw dev` | Three interfaces, `wlan0` to `wlan2` |
+| 9 | `sudo hostapd …` | `AP-ENABLED` |
+| 10 | Correct passphrase | `Connection successfully activated` |
+| 11 | `nmcli … wifi list` | `EHLAB-07` with `WPA2` or `WPA3` |
+| 12 | Wrong passphrase | `Connection activation failed` |
+| 14 | Survey of your own AP | The signal falls as you move away |
+
+**Steps 9 and 10** (Option B, terminal 1)
+
+```text
+wlan0: interface state UNINITIALIZED->ENABLED
+wlan0: AP-ENABLED
+wlan0: STA 02:00:00:00:01:00 IEEE 802.11: authenticated
+wlan0: STA 02:00:00:00:01:00 IEEE 802.11: associated (aid 1)
+wlan0: AP-STA-CONNECTED 02:00:00:00:01:00
+wlan0: STA 02:00:00:00:01:00 WPA: pairwise key handshake completed (RSN)
+```
+
+**Step 11**
+
+```text
+SSID      CHAN  SIGNAL  SECURITY
+EHLAB-07  6     100     WPA2
+
+Connected to 02:00:00:00:00:00 (on wlan1)
+        SSID: EHLAB-07
+        freq: 2437
+        signal: -30 dBm
+```
+
+**Survey record**
+
+| Place | Own AP signal | Channel | Security | Notes |
+|---|:--:|:--:|:--:|---|
+| Sample: beside the AP | 96 | 6 | WPA2 | Clear line of sight |
+| Sample: next room | 61 | 6 | WPA2 | One wall |
+| Sample: end of corridor | 28 | 6 | WPA2 | Still receivable outside the lab |
+| Your reading | | | | |
+
+**Step 15: summary without names**
+
+```text
+      1 WPA1 WPA2
+      9 WPA2
+      2 WPA2 WPA3
+```
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** The wireless network `EHLAB-07` was constructed with WPA2 and AES, and the client connected with the correct passphrase. A wrong passphrase was refused, which confirms that the network is protected. In the approved survey area, the signal fell from 96 to 28, and the network could still be received outside the lab, so the passphrase matters more than the walls. All checks passed, and other networks were counted by security type only, without names. The survey covered one area at one time, so it does not show every network that may be present.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: AP setup, correct passphrase, wrong passphrase, survey
+- [ ] **Key artifact:** the `SECURITY` value of your own AP and at least three signal readings
+- [ ] **Deviation or limitation:** for example, Option B has no real signal, or WPA3 was not supported
+- [ ] No passphrase and no other network's name appears in the record

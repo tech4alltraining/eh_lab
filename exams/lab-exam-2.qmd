@@ -1,0 +1,29 @@
+---
+title: "Lab Exam II"
+wave: 4
+---
+
+{{< status exam >}} **1.5 periods · after Experiment 12 · covers CO3 and CO4 (Experiments 7–12)**
+
+Your instructor will announce the date, the format and the marks. Open-ended experiments count towards internal evaluation, not the end-semester examination.
+
+## Be ready to
+
+- [ ] Compare dictionary and brute-force auditing on a lab hash and recommend a defence (Exp 7)
+- [ ] Capture traffic, then use a display filter to find one conversation (Exp 8)
+- [ ] Build a default-deny firewall and prove it with a packet capture (Exp 9)
+- [ ] Set up a WPA2 or WPA3 lab network and carry out a lawful survey (Exp 10)
+- [ ] Configure a MAC allowlist and explain its limits (Exp 11)
+- [ ] Combine the controls and produce a verification checklist (Exp 12)
+
+## Practise like this
+
+1. Choose one experiment and close this website.
+2. Write the Aim from memory, then carry out the procedure using only `man` pages and `--help`.
+3. Write the Result in 3 to 5 sentences and check it against the [rubric](/manual-guide.qmd#result-section-rubric).
+
+## Before the exam
+
+- Finish and submit your records for Experiments 7–12.
+- Undo any firewall, account or service changes from earlier experiments, so that old rules do not surprise you.
+- Remember that the [scope rules](/index.qmd#legal-scope) apply in the exam too.

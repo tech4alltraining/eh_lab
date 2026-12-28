@@ -1,0 +1,492 @@
+---
+title: "Exp 01 · IPv4 & network commands"
+wave: 1
+periods: 3
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+This experiment also sends a few ordinary `ping` and `traceroute` messages to `example.com`, a domain reserved for examples like this one. That is normal use, not scanning.
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+A **network** is a set of computers that can send each other messages. Each message is cut into small pieces called **packets**. To deliver a packet, the network needs an address for the sender and one for the receiver.
+
+| Word | Meaning | Think of it as |
+|---|---|---|
+| **IPv4 address** | Four numbers from 0 to 255, such as `192.168.56.10` | A house address |
+| **Prefix** (`/24`) | How many bits at the start of the address name the *network*. The rest name the *machine* | The street name part |
+| **Interface** | A network connection on a computer, such as `enp0s8` | A door of the house |
+| **Default gateway** | The router that receives every packet meant for another network | The local post office |
+| **DNS server** | Turns a name such as `example.com` into an IP address | A phone directory |
+| **Port** | A number that identifies one program on a machine. Web servers usually use 80 | A room in the house |
+| **Hop** | One router passed on the way to the destination | One sorting office |
+
+**How `/24` works.** An IPv4 address has 32 bits, 8 for each number. `/24` means the first 24 bits, which are the first three numbers, name the network:
+
+| | Network part | Machine part |
+|---|---|---|
+| `192.168.56.10/24` | `192.168.56` | `10` |
+| `192.168.56.20/24` | `192.168.56` | `20` |
+
+The network parts match, so these two machines talk **directly**. If they did not match, the packet would go to the **default gateway**. A `/24` has 256 addresses. The first (`.0`) names the network and the last (`.255`) means "everyone", which leaves 254 for machines.
+
+**Private addresses.** Ranges such as `192.168.0.0/16` and `10.0.0.0/8` are reserved for private networks (the rule is called RFC 1918). They are never used on the public internet, so they are right for a lab.
+
+**What `ping` does.** It sends a small "are you there?" message using **ICMP**, the protocol that carries network control messages, and waits for the reply.
+
+**What `traceroute` does.** Each packet carries a **TTL** (time to live), a counter that every router reduces by one. The router that brings it to zero throws the packet away and reports back. `traceroute` sends packets with TTL 1, then 2, then 3, so each router on the path reveals itself.
+
+### Command cheat sheet
+
+We use the classic, simple commands from the `net-tools` package. Each one does a single job.
+
+| Task | Linux command | Windows equivalent |
+|---|---|---|
+| Show addresses | `ifconfig` | `ipconfig` |
+| Show the gateway | `route -n` | `route print` |
+| Show the DNS server | `cat /etc/resolv.conf` | `ipconfig /all` |
+| Test that a machine answers | `ping -c 4 ADDRESS` | `ping ADDRESS` |
+| Show listening programs | `netstat -tulpn` | `netstat -ano` |
+| Show the path | `traceroute NAME` | `tracert NAME` |
+
+In `netstat -tulpn`: `t` = TCP, `u` = UDP, `l` = listening (waiting for a connection), `p` = the program, `n` = numbers instead of names. **TCP** sets up a connection and checks delivery. **UDP** sends without checking.
+
+::: {.callout-note title="Netmask and `/24` are the same idea"}
+`ifconfig` shows the network size as a **netmask**, such as `255.255.255.0`. That is the same as the `/24` you met above: both say "the first three numbers are the network". `255.255.255.0` = `/24`.
+:::
+
+::: {.callout-important title="`ifconfig` does not show the gateway"}
+A common question: can `ifconfig` show the default gateway? **No.** `ifconfig` shows each interface's **address, netmask and broadcast** — nothing about the gateway. The gateway lives in a separate list, the **routing table**, which you read with `route -n` (or the equivalent `netstat -rn`). The `broadcast` address in `ifconfig` output, such as `192.168.56.255`, is *not* the gateway. Two commands, two jobs: `ifconfig` for addresses, `route -n` for the gateway.
+:::
+
+### Safe practice
+
+`127.0.0.1` is the **loopback** address. It always means "this computer", so nothing leaves your machine.
+
+First watch how `ping` works when you do not limit it:
+
+```bash
+ping 127.0.0.1
+```
+
+- `ping 127.0.0.1` — keeps sending one message every second and printing the reply, **without stopping**. Watch a few replies, then press `Ctrl+C` to stop it. On stopping, it prints a summary (how many were sent and received).
+
+Now run the limited version:
+
+```bash
+ping -c 2 127.0.0.1
+```
+
+- `ping -c 2 127.0.0.1` — the same test, but `-c 2` stops it on its own after 2 messages, so you do not need `Ctrl+C`.
+
+Then look at the loopback address itself:
+
+```bash
+ifconfig lo
+```
+
+- `ifconfig lo` — shows the address of the loopback interface `lo` only.
+
+### Practice
+
+Try these on your own machine before the lab. They only **read** information or touch the loopback, so they are safe to repeat as often as you like. Run each command, then answer the question about what you see.
+
+::: {.callout-note title="✏️ Practice tasks"}
+1. Run:
+
+   ```bash
+   ifconfig
+   ```
+
+   How many interfaces have an `inet` line? Which one is the loopback, and how can you tell?
+
+2. From the same `ifconfig` output, write down **your** interface name, its IPv4 address and its netmask. Is the netmask `255.255.255.0`?
+
+3. Run:
+
+   ```bash
+   route -n
+   ```
+
+   Which line is the default route, and what is its gateway address?
+
+4. Look again at the `ifconfig` output from task 1: does the gateway appear anywhere in it?
+
+5. Run:
+
+   ```bash
+   cat /etc/resolv.conf
+   ```
+
+   What is on the `nameserver` line? If it is `127.0.0.53`, is that the real DNS server?
+
+6. Replace `YOUR_IP` with **your own** address and `YOUR_GATEWAY` with **your gateway**, then run:
+
+   ```bash
+   ping -c 3 YOUR_IP
+   ping -c 3 YOUR_GATEWAY
+   ```
+
+   Which round-trip time is smaller, and why?
+
+7. Run the next command, watch a few replies, then stop it with `Ctrl+C`:
+
+   ```bash
+   ping 127.0.0.1
+   ```
+
+   What does the summary line, printed after `Ctrl+C`, tell you?
+
+8. A `/24` network has 256 addresses, two of them reserved. How many are left for machines?
+:::
+
+::: {.callout-note collapse="true" title="What you should see"}
+1. Usually two or three. The loopback is `lo`, with `inet 127.0.0.1`; it is always present and always means "this computer".
+2. Yours will differ from the examples. `255.255.255.0` means `/24` — the first three numbers are the network.
+3. The default route is the line whose `Destination` is `0.0.0.0`, marked `UG`; the gateway is its `Gateway` column (for example `10.0.2.2`).
+4. **No.** `ifconfig` never shows the gateway. That is what `route -n` is for.
+5. If it shows `127.0.0.53`, that is a small resolver on your own machine, **not** the real DNS server. `resolvectl status` shows the real one behind it.
+6. Your own address usually replies fastest, because the packet never leaves the machine; the gateway is one hop away, so slightly slower. Both times are tiny on a LAN.
+7. The summary shows how many packets were transmitted and received and the packet loss. `Ctrl+C` stops `ping` and prints that summary.
+8. 254.
+:::
+
+### Quick self-check
+
+1. Are `192.168.56.10/24` and `192.168.57.10/24` on the same network?
+2. `ping 192.168.56.20` works but `ping example.com` says *Temporary failure in name resolution*. What should you check first?
+3. What does `-c 4` do in `ping -c 4`?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. No. Their network parts are `192.168.56` and `192.168.57`. Traffic between them needs a router.
+2. The DNS server setting. The name could not be turned into an address.
+3. It stops after 4 messages. Without it, Linux `ping` continues until you press `Ctrl+C`.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 1: IPv4 configuration, gateway, DNS and basic network commands on Linux**
+
+**Date:** ________________
+
+### 2. Aim
+
+To identify and temporarily change the IPv4 configuration of a Linux machine, and to verify connectivity, listening services and network path using the classic tools `ifconfig`, `route`, `netstat`, `ping` and `traceroute`.
+
+### 3. Machine Settings
+
+| Setting | Value (fill in) |
+|---|---|
+| Your machine IP | |
+| Target machine IP | |
+| Operating system & tool versions | |
+
+### 4. Procedure
+
+1. **[workstation]** Install the tools these steps use. Your machine and the assigned target must both be on.
+
+   (a) Refresh the list of available software:
+
+   ```bash
+   sudo apt update
+   ```
+
+   (b) Install the network tools used below (`-y` answers "yes" for you):
+
+   ```bash
+   sudo apt install -y net-tools traceroute
+   ```
+
+   **Fill in from your output**
+
+   - Both commands finished without an error (yes / no): _________
+
+2. **[workstation]** Look at the current addresses, and find your lab interface.
+
+   ```bash
+   ifconfig
+   ```
+
+   - `ifconfig` — lists every network interface and the address on it. Each interface is a block that starts with its **name** (such as `enp0s8:`), and the `inet` line below holds its IPv4 address and netmask.
+
+   Find the block whose `inet` line is your **lab address** — the IPv4 address your instructor assigned to this machine. It is **not** `127.0.0.1`, which is the loopback `lo`. This page uses `192.168.56.10` in its examples, but **your address will be different** (it may start `192.168.`, `10.` or `172.`), so always read your own. The **name at the top of that block** is your **interface name** — often `enp0s8`, but it may be `eth0`, `ens33` or another name. Write both your address and your interface name in your manual.
+
+   ::: {.callout-warning title="Use your own values, not the examples"}
+   **Wherever this page shows an example interface (`enp0s8`) or an example address (anything starting `192.168.56.`), type your own instead** — your interface name from this step, and the matching address on your own lab network.
+   :::
+
+   **Fill in from your output**
+
+   - My interface name: _________
+   - My IPv4 address (`inet`): _________
+   - My netmask: _________
+
+3. **[workstation]** Find the default gateway and the DNS server.
+
+   (a) Show the routing table with numbers (`-n`), not names. The **gateway** is the `Gateway` column on the line whose `Destination` is `0.0.0.0` (the "everything else" route, marked `UG`). The command `netstat -rn` prints the same table, and `ifconfig` cannot show this — the gateway is only in the routing table:
+
+   ```bash
+   route -n
+   ```
+
+   (b) Show the file that lists the **DNS server**, on a line starting `nameserver`:
+
+   ```bash
+   cat /etc/resolv.conf
+   ```
+
+   ::: {.callout-note title="If the nameserver is 127.0.0.53"}
+   On Ubuntu, `/etc/resolv.conf` often shows `nameserver 127.0.0.53` — a small resolver running on your own machine that forwards to the real server. To see the real DNS server behind it, run `resolvectl status` and read `Current DNS Server`.
+   :::
+
+   **Fill in from your output**
+
+   - My default gateway (`Gateway` on the `0.0.0.0` line): _________
+   - My DNS server (`nameserver`): _________
+
+4. **[workstation]** Add a second, temporary address to your lab interface, check it, then remove it. Use a **spare address on your own lab network** that no other machine is using (ask your instructor if unsure); the page shows `192.168.56.110` only as an example. The name `enp0s8:0` is a second **label** on the same interface, so it can hold a second address.
+
+   (a) Add the address `192.168.56.110` with a `/24` netmask, and turn the label on:
+
+   ```bash
+   sudo ifconfig enp0s8:0 192.168.56.110 netmask 255.255.255.0 up
+   ```
+
+   (b) Show the new label, to confirm the address is there:
+
+   ```bash
+   ifconfig enp0s8:0
+   ```
+
+   (c) Turn the label off, which removes the address:
+
+   ```bash
+   sudo ifconfig enp0s8:0 down
+   ```
+
+   A change made with `ifconfig` is lost at restart. Permanent settings are in `/etc/netplan/`.
+
+   **Fill in from your output**
+
+   - Temporary address shown by `ifconfig enp0s8:0`: _________
+   - Address gone after the `down` command (yes / no): _________
+
+5. **[workstation]** Test connectivity from nearest to farthest. The first one that fails tells you where the problem is.
+
+   (a) The loopback — your own machine's network software:
+
+   ```bash
+   ping -c 3 127.0.0.1
+   ```
+
+   (b) Your own lab address:
+
+   ```bash
+   ping -c 3 192.168.56.10
+   ```
+
+   (c) The target machine on the same network:
+
+   ```bash
+   ping -c 3 192.168.56.20
+   ```
+
+   (d) A machine on the internet, **by name** — this also tests that DNS works:
+
+   ```bash
+   ping -c 3 example.com
+   ```
+
+   **Fill in from your output** (received count and packet loss %)
+
+   - (a) Loopback `127.0.0.1`: _________ received, _________ % loss
+   - (b) My own address: _________ received, _________ % loss
+   - (c) Target machine: _________ received, _________ % loss
+   - (d) `example.com` by name: _________ received, _________ % loss
+
+6. **[target]** List the programs that are waiting for connections.
+
+   ```bash
+   sudo netstat -tulpn
+   ```
+
+   - `sudo netstat -tulpn` — lists the listening services: TCP (`t`) and UDP (`u`), listening only (`l`), with the program (`p`) and numeric ports (`n`). If `netstat` is not found, run `sudo apt install -y net-tools`.
+
+   **Fill in from your output**
+
+   - Listening ports I saw (for example 22, 80): _________
+   - The program behind port 22 / port 80: _________
+
+7. **[workstation]** Trace the path to the target and to a distant machine.
+
+   (a) The path to the target. Both machines share the network, so this is one hop:
+
+   ```bash
+   traceroute 192.168.56.20
+   ```
+
+   (b) The path to a distant machine — one line per router (hop) on the way:
+
+   ```bash
+   traceroute example.com
+   ```
+
+   **Fill in from your output**
+
+   - Number of hops to the target: _________
+   - Number of hops to `example.com`: _________
+
+8. **[workstation]** See what the gateway does by removing it and then putting it back. Do (a) to (e) **in order, without a long pause** — between (b) and (d) your machine has no gateway. `8.8.8.8` is a public test address. Replace `10.0.2.2` with the gateway you found in step 3.
+
+   (a) With the gateway in place, a machine outside the lab replies:
+
+   ```bash
+   ping -c 2 8.8.8.8
+   ```
+
+   (b) Remove the default route (the gateway):
+
+   ```bash
+   sudo route del default
+   ```
+
+   (c) Try again — now it fails with `Network is unreachable`, because packets have no way out:
+
+   ```bash
+   ping -c 2 8.8.8.8
+   ```
+
+   (d) Add the gateway back:
+
+   ```bash
+   sudo route add default gw 10.0.2.2
+   ```
+
+   (e) The replies arrive again, which proves the gateway is restored:
+
+   ```bash
+   ping -c 2 8.8.8.8
+   ```
+
+   **Fill in from your output**
+
+   - (a) Ping before removing the gateway — reached `8.8.8.8` (yes / no): _________
+   - (c) Ping after removing the gateway (message seen): _________
+   - (e) Ping after restoring the gateway — reached again (yes / no): _________
+
+| If this happens | Check |
+|---|---|
+| `enp0s8: error fetching interface information: Device not found` | Your interface has another name. Look at step 2 |
+| `Destination Host Unreachable` for the target | The target is off or has no address. Run `ifconfig` on it |
+| `traceroute` shows `* * *` | A router on the path does not reply. This is common and is not always a fault |
+| No internet after step 8 | Re-run `sudo route add default gw <your-gateway>`, or restart the machine |
+
+### 5. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 2 | `ifconfig` | `enp0s8` block with `inet 192.168.56.10  netmask 255.255.255.0` |
+| 3 | `route -n`, `cat /etc/resolv.conf` | Gateway `10.0.2.2` on the `0.0.0.0` line; a `nameserver` line |
+| 4 | `ifconfig enp0s8:0 …`, then `down` | `192.168.56.110` appears, then disappears |
+| 5 | `ping -c 3 192.168.56.20` | 3 received, 0% packet loss |
+| 6 | `sudo netstat -tulpn` on the target | Ports 22 (SSH) and 80 (web) in state `LISTEN` |
+| 7 | `traceroute 192.168.56.20` | One hop, because both machines share a network |
+| 8 | `sudo route del default`, `ping 8.8.8.8` | `Network is unreachable`, then reachable again after restoring |
+
+**Step 2** (the `RX`/`TX` statistic lines of `ifconfig` are removed to save space)
+
+```text
+$ ifconfig
+enp0s3: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 10.0.2.15  netmask 255.255.255.0  broadcast 10.0.2.255
+        ether 08:00:27:ab:cd:01  txqueuelen 1000  (Ethernet)
+enp0s8: flags=4163<UP,BROADCAST,RUNNING,MULTICAST>  mtu 1500
+        inet 192.168.56.10  netmask 255.255.255.0  broadcast 192.168.56.255
+        ether 08:00:27:ab:cd:02  txqueuelen 1000  (Ethernet)
+lo: flags=73<UP,LOOPBACK,RUNNING>  mtu 65536
+        inet 127.0.0.1  netmask 255.0.0.0
+```
+
+**Step 3**
+
+```text
+$ route -n
+Kernel IP routing table
+Destination     Gateway         Genmask         Flags Metric Ref    Use Iface
+0.0.0.0         10.0.2.2        0.0.0.0         UG    100    0        0 enp0s3
+10.0.2.0        0.0.0.0         255.255.255.0   U     100    0        0 enp0s3
+192.168.56.0    0.0.0.0         255.255.255.0   U     0      0        0 enp0s8
+
+$ cat /etc/resolv.conf
+nameserver 127.0.0.53
+search lab.local
+```
+
+**Step 5**
+
+```text
+$ ping -c 3 192.168.56.20
+PING 192.168.56.20 (192.168.56.20) 56(84) bytes of data.
+64 bytes from 192.168.56.20: icmp_seq=1 ttl=64 time=0.512 ms
+64 bytes from 192.168.56.20: icmp_seq=2 ttl=64 time=0.447 ms
+64 bytes from 192.168.56.20: icmp_seq=3 ttl=64 time=0.461 ms
+
+--- 192.168.56.20 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2041ms
+rtt min/avg/max/mdev = 0.447/0.473/0.512/0.028 ms
+```
+
+**Step 6** (columns shortened)
+
+```text
+$ sudo netstat -tulpn
+Active Internet connections (only servers)
+Proto Recv-Q Send-Q Local Address      Foreign Address  State   PID/Program name
+tcp        0      0 0.0.0.0:22         0.0.0.0:*        LISTEN  1034/sshd
+tcp        0      0 0.0.0.0:80         0.0.0.0:*        LISTEN  988/apache2
+udp        0      0 127.0.0.53:53      0.0.0.0:*                612/systemd-resolve
+```
+**Step 7**
+
+```text
+$ traceroute 192.168.56.20
+traceroute to 192.168.56.20 (192.168.56.20), 30 hops max, 60 byte packets
+ 1  192.168.56.20 (192.168.56.20)  0.488 ms  0.431 ms  0.412 ms
+```
+
+**Step 8**
+
+```text
+$ ping -c 2 8.8.8.8
+PING 8.8.8.8 (8.8.8.8) 56(84) bytes of data.
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=18.4 ms
+64 bytes from 8.8.8.8: icmp_seq=2 ttl=115 time=18.1 ms
+
+$ sudo route del default
+$ ping -c 2 8.8.8.8
+connect: Network is unreachable
+
+$ sudo route add default gw 10.0.2.2
+$ ping -c 2 8.8.8.8
+64 bytes from 8.8.8.8: icmp_seq=1 ttl=115 time=18.2 ms
+```
+
+{{< include /_includes/actual-output.md >}}
+
+### 6. Result
+
+**Model result.** The IPv4 address, default gateway and DNS server of the workstation were identified, and a temporary address was added and removed successfully. The target `192.168.56.20` answered 3 of 3 pings with 0% loss and was one hop away, which confirms that both machines are on the same `/24` network. Ports 22 and 80 were listening on the target. When the default route was removed, addresses outside the lab became unreachable, which shows the purpose of the gateway. The path to `example.com` could not be fully seen because some routers did not reply.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: configuration, ping, listening ports, path, gateway test
+- [ ] **Key artifact:** your address, gateway and DNS server, and the packet loss figure
+- [ ] **Deviation or limitation:** for example, a different interface name or hops that showed `* * *`
+- [ ] The default gateway is restored

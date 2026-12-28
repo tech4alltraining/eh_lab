@@ -1,0 +1,14 @@
+# ============================================================
+#  RELEASE FLAGS: the only file to edit when opening a wave.
+#
+#    published : pages are live, in the sidebar and in search
+#    upcoming  : pages are locked (not in the site, sidebar or search)
+#
+#  Change one word, commit, push. GitHub Actions does the rest.
+#  Each page says which wave it belongs to with `wave: N` in its
+#  own front matter.
+# ============================================================
+wave-1: published   # CO1: Exp 01-03
+wave-2: upcoming    # CO2: Exp 04-06 + Lab Exam I
+wave-3: upcoming    # CO3: Exp 07-09
+wave-4: upcoming    # CO4: Exp 10-12 + Lab Exam II

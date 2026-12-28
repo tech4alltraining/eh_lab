@@ -1,0 +1,420 @@
+---
+title: "Exp 00 · Basic Linux commands"
+wave: 1
+---
+
+::: {.expcard}
+{{< status 1 >}} **Prerequisite warm-up (CO1)** · a CLI primer to do before Experiment 1
+:::
+
+::: {.callout-important title="Scope for this experiment"}
+This is a **local practice** session: it uses no network and no other machine. Work only inside your own home folder (`~`) or a practice folder such as `~/eh-practice`. **Never** run `rm -rf` on system folders like `/`, `/etc` or `/home`, and do not use `sudo` unless a step asks for it.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+Linux is controlled mostly through the **Terminal** (also called the **CLI**, or Command-Line Interface). Instead of clicking folders, you type short commands to move around, create files and inspect text.
+
+| Word | Meaning | Think of it as |
+|---|---|---|
+| **Terminal / Shell** | The window where you type commands | The control desk |
+| **Home directory** (`~`) | Your personal folder inside Linux, such as `/home/student` | Your own room |
+| **Root directory** (`/`) | The top-level folder that holds everything | The whole building |
+| **Absolute path** | A full path starting from `/`, such as `/home/student/eh-practice` | A full postal address |
+| **Relative path** | A path starting from where you are now, such as `notes/file.txt` | "two doors down" |
+| **Flag / option** | Extra letters that change how a command behaves, such as `-l`, `-a`, `-r` | A setting on a tool |
+
+::: {.callout-note title="Linux is case-sensitive"}
+`Notes.txt`, `notes.txt` and `NOTES.TXT` are **three different files**. Type names exactly as they appear.
+:::
+
+### Command cheat sheet
+
+| Task | Base command | Common variants | What it does |
+|---|---|---|---|
+| Where am I? | `pwd` | — | Prints your current folder |
+| List files | `ls` | `ls -l`, `ls -a`, `ls -la`, `ls -lh` | `-l` = details, `-a` = hidden files, `-h` = readable sizes |
+| Change folder | `cd DIR` | `cd ..`, `cd ~`, `cd -`, `cd /` | `..` = up one level, `~` = home, `-` = previous folder |
+| Create folder | `mkdir DIR` | `mkdir -p a/b/c` | `-p` creates parent folders too |
+| Create empty file | `touch FILE` | `touch a.txt b.txt` | Makes one or more blank files |
+| View file text | `cat FILE` | `head -n 5`, `tail -n 5`, `less` | Whole file, top lines, bottom lines, or paged |
+| Copy | `cp SRC DST` | `cp -r DIR1 DIR2` | `-r` copies a folder and all it holds |
+| Move / rename | `mv OLD NEW` | `mv file.txt folder/` | Renames a file, or moves it into a folder |
+| Delete | `rm FILE` | `rm -i`, `rm -r`, `rmdir` | `-i` asks first, `-r` deletes folders, `rmdir` deletes an empty folder |
+| Clear screen | `clear` | `Ctrl+L` | Cleans up the terminal window |
+| Get help | `man CMD` | `CMD --help` | Opens the manual (press `q` to quit) |
+
+### Practice
+
+Run these on your own machine, inside your home folder, before the lab. They are safe to repeat.
+
+::: {.callout-note title="✏️ Practice tasks"}
+1. Run the command and write down the full path it prints:
+
+   ```bash
+   pwd
+   ```
+
+2. List everything, including hidden files whose names start with a dot (`.`):
+
+   ```bash
+   ls -la ~
+   ```
+
+   How many hidden (dot) entries can you see?
+
+3. Peek at the first five entries of a system folder:
+
+   ```bash
+   cd /etc
+   ls | head -n 5
+   ```
+
+4. Jump straight back to your previous folder, then make sure you are home:
+
+   ```bash
+   cd -
+   cd ~
+   ```
+
+   What did `cd -` do?
+
+5. Read the first ten lines of the help for `ls`:
+
+   ```bash
+   ls --help | head -n 10
+   ```
+
+6. Press the **Up Arrow** key to recall your last command, and press **Tab** while typing a folder name to test auto-complete. Which one saves you the most typing?
+:::
+
+### Quick self-check
+
+1. What is the difference between `ls` and `ls -la`?
+2. Which single command creates `lab/exp0/logs` even when `lab` does not exist yet?
+3. Why is `rm -ri` safer than `rm -rf` for a beginner?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. `ls` shows ordinary file names only. `ls -la` shows **all** files (hidden dot-files included) in **long** format, with permissions, owner, size and date.
+2. `mkdir -p lab/exp0/logs` — `-p` creates every missing parent folder in one step.
+3. `-i` asks you to confirm before each file is removed, so a mistake is caught. `-f` forces deletion with no warning and no undo.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 0: Basic Linux file system navigation and file management commands**
+
+**Date:** ________________
+
+### 2. Aim
+
+To practise navigating the Linux file system and creating, viewing, copying, moving, renaming and safely removing files and directories using the core commands `pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `cp`, `mv` and `rm` and their common options.
+
+### 3. Machine Settings
+
+| Setting | Value (fill in) |
+|---|---|
+| Your username | |
+| Your home directory (from `pwd`) | |
+| Operating system & tool versions | |
+
+### 4. Procedure
+
+1. **Confirm your starting directory and inspect it.**
+
+   (a) Print your current folder:
+
+   ```bash
+   pwd
+   ```
+
+   (b) List the files in it:
+
+   ```bash
+   ls
+   ```
+
+   (c) List everything in long form, hidden files included:
+
+   ```bash
+   ls -la
+   ```
+
+   **Fill in from your output**
+
+   - My current folder (from `pwd`): _________
+   - Number of hidden (dot) entries in `ls -la`: _________
+
+2. **Create a practice folder structure.**
+
+   (a) Make the practice folders — `-p` also creates the missing parent `eh-practice`:
+
+   ```bash
+   mkdir -p ~/eh-practice/notes ~/eh-practice/backups
+   ```
+
+   (b) Move into the practice folder:
+
+   ```bash
+   cd ~/eh-practice
+   ```
+
+   (c) Confirm where you are:
+
+   ```bash
+   pwd
+   ```
+
+   (d) List the two new folders, with readable sizes:
+
+   ```bash
+   ls -lh
+   ```
+
+   **Fill in from your output**
+
+   - `notes` and `backups` both present (yes / no): _________
+
+3. **Create and fill some files.** `>` creates or overwrites a file; `>>` adds a line to the end.
+
+   (a) Create three empty files — the name starting with a dot is hidden:
+
+   ```bash
+   touch readme.txt temp.txt .hidden.txt
+   ```
+
+   (b) Write the first line into `readme.txt` (`>` overwrites):
+
+   ```bash
+   echo "Ethical Hacking Lab - Basic Linux Practice" > readme.txt
+   ```
+
+   (c) Add a second line to the end (`>>` appends):
+
+   ```bash
+   echo "Line 2: Practising CLI commands" >> readme.txt
+   ```
+
+   (d) Show the file's contents:
+
+   ```bash
+   cat readme.txt
+   ```
+
+   (e) List all files, hidden ones included:
+
+   ```bash
+   ls -a
+   ```
+
+   **Fill in from your output**
+
+   - Lines shown by `cat readme.txt`: _________
+   - `.hidden.txt` listed by `ls -a` (yes / no): _________
+
+4. **Copy, then move and rename files.**
+
+   (a) Copy `readme.txt` into `backups`, under a new name:
+
+   ```bash
+   cp readme.txt backups/readme_backup.txt
+   ```
+
+   (b) Move `temp.txt` into the `notes` folder:
+
+   ```bash
+   mv temp.txt notes/
+   ```
+
+   (c) Rename it inside `notes`:
+
+   ```bash
+   mv notes/temp.txt notes/renamed.txt
+   ```
+
+   (d) List everything, including inside subfolders (`-R` = recursive):
+
+   ```bash
+   ls -R
+   ```
+
+   **Fill in from your output**
+
+   - Files listed by `ls -R`: _________
+
+5. **Navigate with relative paths and read the backup.**
+
+   (a) Go into `notes`:
+
+   ```bash
+   cd notes
+   ```
+
+   (b) Confirm the path:
+
+   ```bash
+   pwd
+   ```
+
+   (c) Go up one level:
+
+   ```bash
+   cd ..
+   ```
+
+   (d) Go into `backups`:
+
+   ```bash
+   cd backups
+   ```
+
+   (e) Read the backup copy:
+
+   ```bash
+   cat readme_backup.txt
+   ```
+
+   (f) Return to the practice folder:
+
+   ```bash
+   cd ~/eh-practice
+   ```
+
+   **Fill in from your output**
+
+   - Path shown by `pwd` inside `notes`: _________
+   - Backup content matches `readme.txt` (yes / no): _________
+
+6. **Copy a whole folder, then safely remove files and folders.** When `rm -i` asks `remove regular empty file 'notes/renamed.txt'?`, type `y` and press Enter.
+
+   (a) Copy the whole `notes` folder (`-r` = recursive):
+
+   ```bash
+   cp -r notes notes_copy
+   ```
+
+   (b) Remove one file, confirming first (`-i`):
+
+   ```bash
+   rm -i notes/renamed.txt
+   ```
+
+   (c) Remove the now-empty `notes` folder:
+
+   ```bash
+   rmdir notes
+   ```
+
+   (d) Remove the whole copied folder:
+
+   ```bash
+   rm -r notes_copy
+   ```
+
+   (e) List what remains:
+
+   ```bash
+   ls -la
+   ```
+
+   **Fill in from your output**
+
+   - `rm -i` asked for confirmation first (yes / no): _________
+   - Folders remaining after `ls -la`: _________
+
+7. **Clean up** (optional — leave `eh-practice` in place if you want it for review).
+
+   (a) Go home:
+
+   ```bash
+   cd ~
+   ```
+
+   (b) Remove the whole practice folder (skip this to keep it):
+
+   ```bash
+   rm -rf ~/eh-practice
+   ```
+
+   (c) Confirm it is gone:
+
+   ```bash
+   ls ~
+   ```
+
+   **Fill in from your output**
+
+   - `eh-practice` no longer listed (yes / no): _________
+
+| If this happens | Check |
+|---|---|
+| `No such file or directory` | Run `pwd` and `ls` to check your current folder and the exact spelling and case |
+| `rm: cannot remove 'dir': Is a directory` | Use `rmdir` for an empty folder, or `rm -r` for one with files in it |
+| `rmdir: failed to remove 'dir': Directory not empty` | Remove or move the files inside it first, or use `rm -r` |
+| Stuck inside `man` or `less` | Press the **`q`** key to quit |
+
+### 5. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 1 | `pwd` | Your home path, such as `/home/student` |
+| 2 | `mkdir -p …` then `ls -lh` | The `backups` and `notes` folders appear |
+| 3 | `cat readme.txt`, `ls -a` | The two written lines; `ls -a` includes `.hidden.txt` |
+| 4 | `ls -R` | `readme.txt`, `backups/readme_backup.txt`, `notes/renamed.txt` |
+| 5 | `cat readme_backup.txt` | The same two lines as `readme.txt` |
+| 6 | `rm -i …`, `rmdir`, `rm -r …` | Asks for confirmation, then removes `notes` and `notes_copy` |
+
+**Step 2**
+
+```text
+$ pwd
+/home/student/eh-practice
+```
+
+**Step 3**
+
+```text
+$ cat readme.txt
+Ethical Hacking Lab - Basic Linux Practice
+Line 2: Practising CLI commands
+
+$ ls -a
+.  ..  backups  .hidden.txt  notes  readme.txt  temp.txt
+```
+
+**Step 4**
+
+```text
+$ ls -R
+.:
+backups  notes  readme.txt
+
+./backups:
+readme_backup.txt
+
+./notes:
+renamed.txt
+```
+
+**Step 6**
+
+```text
+$ rm -i notes/renamed.txt
+rm: remove regular empty file 'notes/renamed.txt'? y
+```
+
+{{< include /_includes/actual-output.md >}}
+
+### 6. Result
+
+**Model result.** The core Linux file-management commands (`pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `cp`, `mv` and `rm`) were practised inside `~/eh-practice`. Folders were created with `mkdir -p`, files were written and read with `echo` and `cat`, a hidden file was confirmed with `ls -a`, and files and folders were copied, renamed and safely removed with `cp -r`, `mv`, `rm -i`, `rmdir` and `rm -r`.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: navigation (`pwd`, `cd`), folder creation (`mkdir -p`), file operations (`touch`, `cat`, `cp`, `mv`), and deletion (`rm -i`, `rmdir`, `rm -r`)
+- [ ] **Key artifact:** your home directory path from `pwd`, and the hidden file you saw with `ls -a`
+- [ ] **Deviation or limitation:** any error you met and how you fixed it

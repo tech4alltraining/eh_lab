@@ -1,0 +1,253 @@
+---
+title: "Exp 02 · Antivirus & OS patching"
+wave: 1
+periods: 3
+draft: true   # temporary lock — remove to publish with the rest of Wave 1
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+::: {.callout-important title="Never use real malware"}
+This experiment uses the **EICAR test file**: a harmless 68-character text that antivirus programs agree to report as if it were a virus. Do not download real malware samples for any reason.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+**Malware** is any program written to harm a computer or its user.
+
+| Type | What it does |
+|---|---|
+| **Virus** | Attaches itself to files and spreads when they are opened |
+| **Worm** | Spreads by itself across a network |
+| **Trojan** | Pretends to be a useful program |
+| **Ransomware** | Locks your files and demands payment |
+| **Spyware** | Secretly collects information |
+
+**How antivirus finds it.** A **signature** is a known pattern that identifies a piece of malware, much as a fingerprint identifies a person. The scanner compares each file with a database of signatures. This has two consequences:
+
+- An old database misses new malware, so **update before you scan**.
+- "No threats found" means *no known pattern matched*. It does not prove that the file is safe.
+
+**Quarantine** means moving a suspicious file to a locked folder where it cannot run. It is better than deleting at once, because the scanner can be wrong. A wrong alarm is called a **false positive**.
+
+**What patching does.** A **vulnerability** is a mistake in a program that an attacker can use. A **patch** is the corrected version. Antivirus looks for bad files, while patching closes the holes they come through. You need both.
+
+**ClamAV** is a free antivirus program for Linux. `freshclam` updates its database and `clamscan` scans files.
+
+### Command cheat sheet
+
+| Task | Ubuntu / Debian | Fedora |
+|---|---|---|
+| Refresh the list of available updates | `sudo apt update` | `sudo dnf check-upgrade` |
+| See what would change | `apt list --upgradable` | `sudo dnf check-upgrade` |
+| Install updates | `sudo apt upgrade` | `sudo dnf upgrade` |
+| See past updates | `less /var/log/apt/history.log` | `dnf history` |
+| Update virus signatures | `sudo freshclam` | `sudo freshclam` |
+| Scan a folder and its subfolders | `clamscan -r FOLDER` | `clamscan -r FOLDER` |
+
+`apt update` only refreshes the *list*. `apt upgrade` installs the updates.
+
+### Safe practice
+
+These commands only read information.
+
+```bash
+cat /etc/os-release
+uname -r
+apt list --upgradable
+```
+
+- `cat /etc/os-release` — prints the name and version of your Linux system.
+- `uname -r` — prints the version of the **kernel**, the core of the operating system.
+- `apt list --upgradable` — lists the packages that have an update waiting.
+
+### Quick self-check
+
+1. Why update signatures before scanning?
+2. A scan finds nothing. Is the computer certainly clean?
+3. Which command installs updates: `apt update` or `apt upgrade`?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. The scanner recognises only patterns in its database. An old database misses newer malware.
+2. No. It means that no known signature matched in the files you scanned.
+3. `apt upgrade`. `apt update` only refreshes the list.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 2: Malware protection with ClamAV and operating system patching**
+
+### 2. Aim
+
+To install and update an antivirus program on Linux, detect and quarantine a harmless test file, and apply and verify operating system updates.
+
+### 3. Procedure
+
+All steps are on the **[workstation]**. Your machine needs internet access and at least 2 GB of memory. Note your current settings first, because step 8 changes the system.
+
+1. Install ClamAV.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y clamav
+   clamscan --version
+   ```
+
+2. Update the signatures. The background updater must be stopped first, because only one updater can run at a time.
+
+   ```bash
+   sudo systemctl stop clamav-freshclam
+   sudo freshclam
+   sudo systemctl start clamav-freshclam
+   ```
+
+3. Make a scan folder, a locked quarantine folder and one clean file.
+
+   ```bash
+   mkdir -p ~/scan-lab ~/quarantine
+   chmod 700 ~/quarantine
+   echo "This is a clean file." > ~/scan-lab/notes.txt
+   ```
+
+4. Create the EICAR test file. The text is written in two halves so that this web page is not reported as a virus.
+
+   ```bash
+   printf '%s%s' 'X5O!P%@AP[4\PZX54(P^)7CC)7}$EICAR-STANDARD-' 'ANTIVIRUS-TEST-FILE!$H+H*' > ~/scan-lab/eicar.txt
+   wc -c ~/scan-lab/eicar.txt
+   ```
+
+   The size must be exactly **68**. If it is not, copy the command again.
+
+5. Scan without changing anything. `-r` includes subfolders.
+
+   ```bash
+   clamscan -r ~/scan-lab
+   echo "Exit code: $?"
+   ```
+
+   An **exit code** is the number a program returns when it ends. For `clamscan`, 0 means nothing was found, 1 means something was found, and 2 means an error.
+
+6. Scan again and move detected files to quarantine.
+
+   ```bash
+   clamscan -r --move="$HOME/quarantine" ~/scan-lab
+   chmod 000 ~/quarantine/eicar.txt
+   ls -l ~/scan-lab ~/quarantine
+   ```
+
+7. Confirm that the folder is now clean.
+
+   ```bash
+   clamscan -r ~/scan-lab
+   ```
+
+8. Look at the waiting updates, preview them, then install them.
+
+   ```bash
+   apt list --upgradable
+   apt-get -s upgrade | tail -n 5
+   sudo apt upgrade
+   ```
+
+   `-s` means *simulate*. Read the list, then answer `Y`.
+
+9. Verify the updates and see whether a restart is needed.
+
+   ```bash
+   apt list --upgradable
+   tail -n 8 /var/log/apt/history.log
+   ls /var/run/reboot-required
+   ```
+
+   If the last command shows the file, restart with `sudo reboot`. *No such file* means that no restart is needed.
+
+10. Check that automatic security updates are on.
+
+    ```bash
+    systemctl is-enabled unattended-upgrades
+    cat /etc/apt/apt.conf.d/20auto-upgrades
+    ```
+
+11. Clean up the test file.
+
+    ```bash
+    rm -f ~/quarantine/eicar.txt
+    ```
+
+| If this happens | Do this |
+|---|---|
+| `freshclam` says the log file is *locked by another process* | The background updater is running. Repeat the `stop` command in step 2 |
+| `clamscan` ends with `Killed` | Not enough memory. Give the machine at least 2 GB |
+| `Could not get lock /var/lib/dpkg/lock-frontend` | Another update is running. Wait a few minutes. Do not delete the lock file |
+| Some packages are *kept back* or *deferred* | This is normal, often because of a staged release. Record it as a deviation |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 2 | `sudo freshclam` | Databases `daily`, `main` and `bytecode` are updated or up to date |
+| 4 | `wc -c ~/scan-lab/eicar.txt` | `68` |
+| 5 | `clamscan -r ~/scan-lab` | `notes.txt: OK`, `eicar.txt: … FOUND`, exit code `1` |
+| 6 | `clamscan` with `--move` | `eicar.txt: moved to …`, and the file is in `~/quarantine` |
+| 7 | `clamscan -r ~/scan-lab` | `Infected files: 0` |
+| 9 | `apt list --upgradable` | An empty or much shorter list |
+
+**Step 5**
+
+```text
+$ clamscan -r ~/scan-lab
+/home/student/scan-lab/notes.txt: OK
+/home/student/scan-lab/eicar.txt: Eicar-Test-Signature FOUND
+
+----------- SCAN SUMMARY -----------
+Known viruses: 8700000
+Engine version: 1.4.3
+Scanned directories: 1
+Scanned files: 2
+Infected files: 1
+Time: 14.812 sec (0 m 14 s)
+Exit code: 1
+```
+
+The signature may have another name containing `EICAR`, such as `Win.Test.EICAR_HDB-1`. The number of known viruses changes daily.
+
+**Steps 6 and 7**
+
+```text
+$ clamscan -r --move="$HOME/quarantine" ~/scan-lab
+/home/student/scan-lab/eicar.txt: Eicar-Test-Signature FOUND
+/home/student/scan-lab/eicar.txt: moved to '/home/student/quarantine/eicar.txt'
+[...]
+$ clamscan -r ~/scan-lab
+/home/student/scan-lab/notes.txt: OK
+[...]
+Infected files: 0
+```
+
+**Step 8**
+
+```text
+$ apt-get -s upgrade | tail -n 5
+[...]
+Inst openssl [3.0.13-0ubuntu3.4] (3.0.13-0ubuntu3.5 Ubuntu:24.04/noble-updates [amd64])
+Conf openssl (3.0.13-0ubuntu3.5 Ubuntu:24.04/noble-updates [amd64])
+```
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** ClamAV was installed, its signatures were updated, and it detected the EICAR test file while reporting the clean file as `OK`. The detected file was moved to a locked quarantine folder, and a second scan reported 0 infected files. Waiting operating system updates were previewed and installed, and the package history confirmed the change. The antivirus and patching checks both passed. The test shows that known signatures are detected; it does not show that new or unknown malware would be found.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: signature update, detection, quarantine, patching
+- [ ] **Key artifact:** the `FOUND` line, the exit code, and the number of packages upgraded
+- [ ] **Deviation or limitation:** for example, a different signature name or packages kept back
+- [ ] One **countermeasure** you would suggest to an organisation, because CO1 asks for it

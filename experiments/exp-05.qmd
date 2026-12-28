@@ -1,0 +1,249 @@
+---
+title: "Exp 05 · Port scanning with Nmap"
+wave: 2
+periods: 4
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+::: {.callout-warning title="Check the address before you press Enter"}
+A scan goes to whatever address you type. The only target in this experiment is **`192.168.56.20`**.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+A **port** is a number from 1 to 65535 that leads to one program on a machine. If the IP address is a building, the ports are its doors. **Port scanning** means checking which doors are open. An administrator does it to find services that should not be running.
+
+**Nmap** ("network mapper") is the standard tool. For each port it reports a **state**:
+
+| State | Meaning | What came back |
+|---|---|---|
+| **open** | A program is accepting connections | "Yes, let's talk" (SYN/ACK) |
+| **closed** | The machine answered, but no program is there | "Nobody here" (RST) |
+| **filtered** | Nmap cannot tell, usually because a firewall drops the packets | Nothing, or an error message |
+
+**The three-way handshake.** TCP starts every connection in three steps:
+
+```{mermaid}
+sequenceDiagram
+  participant W as workstation
+  participant T as target
+  W->>T: SYN (may I connect?)
+  T->>W: SYN/ACK (yes)
+  W->>T: ACK (connected)
+```
+
+The two main scan types differ in how much of the handshake they complete:
+
+| Scan | How it works | Needs `sudo`? |
+|---|---|---|
+| **`-sT`** connect scan | Completes the handshake, like any normal program | No |
+| **`-sS`** SYN scan | Sends SYN, reads the reply, then resets instead of finishing | Yes, because it builds its own packets |
+
+The SYN scan is often called "stealth", but the name is old. Firewalls and detection systems notice it easily.
+
+### Command cheat sheet
+
+| Flag | Meaning | Example |
+|---|---|---|
+| *(none)* | Scan the 1000 most common TCP ports | `nmap 192.168.56.20` |
+| `-p` | Choose the ports | `-p 22`, `-p 22,80`, `-p 1-1024`, `-p-` (all) |
+| `-sT` / `-sS` | Connect scan / SYN scan | `sudo nmap -sS …` |
+| `-sV` | Find the program and version behind each open port | `nmap -sV …` |
+| `--reason` | Say why Nmap chose each state | `nmap --reason …` |
+| `-oN` / `-oX` / `-oG` | Save as text / XML / one line per host | `-oN scan.txt` |
+| `-oA` | Save in all three formats | `-oA scan` |
+
+### Safe practice
+
+Scan your own machine. The traffic never leaves it.
+
+```bash
+nmap --version
+nmap 127.0.0.1
+```
+
+- `nmap --version` — prints the Nmap version, so you can record it in your manual.
+- `nmap 127.0.0.1` — scans the common ports of your own machine; the traffic never leaves it.
+
+### Quick self-check
+
+1. What is the difference between *closed* and *filtered*?
+2. Why does `-sS` need `sudo` when `-sT` does not?
+3. Does an open port mean that the machine is insecure?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. *Closed*: the machine replied that nothing is listening. *Filtered*: no clear reply came, usually because of a firewall.
+2. `-sS` builds packets itself, which only the administrator may do. `-sT` asks the operating system to make a normal connection.
+3. No. A web server must have an open port. The question is whether the service is needed, updated and restricted.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 5: TCP port scanning of a lab host using Nmap**
+
+### 2. Aim
+
+To identify the open TCP ports and service versions of an authorised lab machine using Nmap, to compare the connect and SYN scans, and to save the results in standard formats.
+
+### 3. Procedure
+
+1. **[workstation]** Install Nmap and record its version.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y nmap
+   nmap --version | head -n 1
+   ```
+
+2. **[workstation]** Confirm the scope. The target must answer from the lab subnet.
+
+   ```bash
+   ping -c 2 192.168.56.20
+   ip route get 192.168.56.20
+   ```
+
+   The second command must show the lab-network interface, for example `dev enp0s8`.
+
+3. **[target]** Note what is really listening. You will compare the scan with this list.
+
+   ```bash
+   sudo ss -tln
+   ```
+
+4. **[workstation]** Run a connect scan of the 1000 most common ports.
+
+   ```bash
+   nmap -sT 192.168.56.20
+   ```
+
+5. **[workstation]** Run a SYN scan and ask for the reasons.
+
+   ```bash
+   sudo nmap -sS --reason 192.168.56.20
+   ```
+
+6. **[workstation]** Select ports in different ways. Port 23 is included as an example of a port that should be closed.
+
+   ```bash
+   nmap -p 22,23,80 192.168.56.20
+   nmap -p 1-1024 192.168.56.20
+   ```
+
+7. **[workstation]** Find the service versions on the open ports.
+
+   ```bash
+   nmap -sV -p 22,80 192.168.56.20
+   ```
+
+8. **[workstation]** Save the results in every format, then look at them.
+
+   ```bash
+   mkdir -p ~/evidence
+   nmap -sV -p 22,23,80 -oA ~/evidence/exp05 192.168.56.20
+   ls ~/evidence/exp05.*
+   grep "Ports:" ~/evidence/exp05.gnmap
+   ```
+
+9. **[target]** Stop the web server, then scan again from the **[workstation]**.
+
+   ```bash
+   sudo systemctl stop apache2     # on the target
+   ```
+
+   ```bash
+   nmap -p 80 192.168.56.20        # on the workstation
+   ```
+
+10. **[target]** Start the web server again.
+
+    ```bash
+    sudo systemctl start apache2
+    systemctl is-active apache2
+    ```
+
+| If this happens | Do this |
+|---|---|
+| `You requested a scan type which requires root privileges` | Add `sudo` |
+| `Host seems down` | Check that the target is on, then repeat step 2 |
+| All ports are *filtered* | A firewall is active on the target. Check with `sudo ufw status` |
+| The scan is very slow | Scan fewer ports. Avoid `-p-` until you have finished |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 4 | `nmap -sT 192.168.56.20` | 22 and 80 open; the other 998 closed |
+| 5 | `sudo nmap -sS --reason …` | The same open ports, with the reason `syn-ack` |
+| 6 | `nmap -p 22,23,80 …` | 22 open, 23 closed, 80 open |
+| 7 | `nmap -sV -p 22,80 …` | Names and versions of the SSH and web servers |
+| 8 | `ls ~/evidence/exp05.*` | Files ending `.nmap`, `.gnmap` and `.xml` |
+| 9 | `nmap -p 80 …`, web server stopped | 80 closed |
+
+**Step 4**
+
+```text
+$ nmap -sT 192.168.56.20
+Starting Nmap 7.94SVN ( https://nmap.org )
+Nmap scan report for 192.168.56.20
+Host is up (0.00061s latency).
+Not shown: 998 closed tcp ports (conn-refused)
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+
+Nmap done: 1 IP address (1 host up) scanned in 0.09 seconds
+```
+
+**Step 5**
+
+```text
+$ sudo nmap -sS --reason 192.168.56.20
+[...]
+Host is up, received arp-response (0.00045s latency).
+Not shown: 998 closed tcp ports (reset)
+PORT   STATE SERVICE REASON
+22/tcp open  ssh     syn-ack ttl 64
+80/tcp open  http    syn-ack ttl 64
+MAC Address: 08:00:27:4E:11:20 (network interface vendor)
+```
+
+**Step 7**
+
+```text
+$ nmap -sV -p 22,80 192.168.56.20
+[...]
+PORT   STATE SERVICE VERSION
+22/tcp open  ssh     OpenSSH 9.6p1 Ubuntu 3ubuntu13.5 (Ubuntu Linux; protocol 2.0)
+80/tcp open  http    Apache httpd 2.4.58 ((Ubuntu))
+Service Info: OS: Linux; CPE: cpe:/o:linux:linux_kernel
+```
+
+**Comparison to complete in your manual**
+
+| | `-sT` | `-sS` |
+|---|---|---|
+| Needs `sudo` | | |
+| Open ports found | | |
+| Words after "Not shown" | | |
+| Shows the target's MAC address | | |
+| Time taken | | |
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** Nmap found TCP ports 22 and 80 open on the authorised target `192.168.56.20`, which matched the list from `ss` on the target itself. The connect scan and the SYN scan found the same open ports, and only the SYN scan needed administrator rights. Version detection identified OpenSSH and Apache, and the results were saved in three formats. Port 80 changed from open to closed when the web server was stopped, so all checks passed. Only TCP ports in the scanned ranges were tested, so services on UDP or other ports could remain unseen.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: connect scan, SYN scan, version detection, saved output
+- [ ] **Key artifact:** the open ports with their versions, and the output file name
+- [ ] **Deviation or limitation:** for example, an extra open port, or ports you did not scan
+- [ ] One service you would close or restrict, with a reason

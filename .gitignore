@@ -1,0 +1,8 @@
+.DS_Store
+/.quarto/
+/_site/
+/.claude/
+**/*.quarto_ipynb
+
+# Official syllabus PDF — source only, not published
+6158_EH.pdf

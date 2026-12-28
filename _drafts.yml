@@ -1,0 +1,14 @@
+# Generated from _release.yml by _tools/drafts.lua. Do not edit.
+website:
+  drafts:
+    - exams/lab-exam-1.qmd
+    - exams/lab-exam-2.qmd
+    - experiments/exp-04.qmd
+    - experiments/exp-05.qmd
+    - experiments/exp-06.qmd
+    - experiments/exp-07.qmd
+    - experiments/exp-08.qmd
+    - experiments/exp-09.qmd
+    - experiments/exp-10.qmd
+    - experiments/exp-11.qmd
+    - experiments/exp-12.qmd

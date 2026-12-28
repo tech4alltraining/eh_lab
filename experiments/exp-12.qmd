@@ -1,0 +1,279 @@
+---
+title: "Exp 12 · Network hardening capstone"
+wave: 4
+periods: 3
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+**Hardening** means reducing the ways in which a system can be attacked. No single control does everything. A firewall does not find malware, and antivirus does not close ports. This experiment combines the controls from the whole course, so that when one fails another still helps. This is **defence in depth**.
+
+| Layer | Control | Stops or limits | You learned it in |
+|---|---|---|---|
+| Accounts | Least privilege, strong passwords | Stolen or guessed logins | Exp 3, 7 |
+| Software | Patching | Known vulnerabilities | Exp 2 |
+| Files | Antivirus | Known malware | Exp 2 |
+| Host network | Default-deny firewall | Unneeded services and unknown sources | Exp 9 |
+| Network | Segmentation | An attack spreading to other machines | Here |
+| Wireless | WPA2/WPA3, MAC filter | Outsiders joining by radio | Exp 10, 11 |
+| Checking | Scans, captures, logs | Mistakes in all of the above | Exp 5, 6, 8 |
+
+**Segmentation** means dividing a network into **zones** and controlling what may pass between them. A visitor in an office can use the waiting room, but not the server room. If a guest's laptop is infected, the malware should not be able to reach the servers.
+
+**Plan first, then build, then prove it.** A control that nobody has tested is only a hope. For every control, write down the test that would show it has failed.
+
+### Command cheat sheet
+
+| Check | Command |
+|---|---|
+| Services that are listening | `sudo ss -tulpn` |
+| Updates that are waiting | `apt list --upgradable` |
+| Automatic updates | `systemctl is-enabled unattended-upgrades` |
+| Firewall state | `sudo ufw status verbose` |
+| Antivirus version and database date | `clamscan --version` |
+| View from outside | `sudo nmap -p- 192.168.56.20` |
+
+### Safe practice
+
+Look at the target before you change it. Which of these services does it really need?
+
+```bash
+sudo ss -tulpn
+```
+
+- `sudo ss -tulpn` — lists the services that are listening, with their ports: TCP (`t`) and UDP (`u`), listening only (`l`), the program behind each (`p`), and numbers instead of names (`n`).
+
+### Quick self-check
+
+1. Name one attack that a firewall does not stop.
+2. Why test from another machine and not only on the server itself?
+3. A server is fully patched. Does it still need a firewall?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. For example, malware opened by a user, or an attack through a port that is allowed.
+2. The firewall treats local traffic differently. Only an outside test shows what others can reach.
+3. Yes. Patches fix known problems only, and an unneeded open service is still a risk.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 12: Planning and configuration of a secured network system with antivirus, firewall and wireless protection**
+
+### 2. Aim
+
+To plan and configure a small network with segmentation, patching, antivirus, a host firewall and wireless protection, and to verify each control with a test and recorded evidence.
+
+### 3. Procedure
+
+Note the current settings of both machines so you can undo them. Work at the target's own keyboard.
+
+#### Plan
+
+1. Draw the network and its zones in your manual. This is a sample plan.
+
+   ```{mermaid}
+   flowchart LR
+     subgraph M["Management zone"]
+       W["workstation<br/>192.168.56.10"]
+     end
+     subgraph S["Server zone"]
+       T["target<br/>192.168.56.20"]
+     end
+     subgraph L["Other lab machines"]
+       H["host<br/>192.168.56.1"]
+     end
+     subgraph R["Wireless zone 192.168.57.0/24"]
+       C["Wi-Fi clients<br/>EHLAB-NN"]
+     end
+     W -->|"SSH, web"| T
+     H -->|"web only"| T
+     C -.-x|"no route"| T
+   ```
+
+2. Write the access rules that the plan needs.
+
+   | From | To the target | Port | Decision | Reason |
+   |---|---|---|:--:|---|
+   | Workstation | SSH | 22 | Allow | Administration |
+   | Lab subnet | Web | 80 | Allow | The service it exists to provide |
+   | Wireless zone | Anything | All | Deny | Guests do not need the server |
+   | Anyone | Anything else | All | Deny | Default deny |
+
+#### Record the starting point
+
+3. **[workstation]** Scan the target before hardening.
+
+   ```bash
+   mkdir -p ~/evidence
+   sudo nmap -p- -oN ~/evidence/exp12-before.txt 192.168.56.20
+   ```
+
+#### Build
+
+4. **[target]** **Patching.** Install the updates and turn on automatic security updates.
+
+   ```bash
+   sudo apt update && sudo apt upgrade
+   sudo apt install -y unattended-upgrades
+   printf '%s\n' 'APT::Periodic::Update-Package-Lists "1";' 'APT::Periodic::Unattended-Upgrade "1";' | sudo tee /etc/apt/apt.conf.d/20auto-upgrades
+   ```
+
+5. **[target]** **Fewer services.** List what is listening and turn off anything the plan does not need.
+
+   ```bash
+   sudo ss -tulpn
+   ```
+
+   To turn off a service called NAME: `sudo systemctl disable --now NAME`. Leave SSH, Apache and `systemd-resolved` on.
+
+6. **[target]** **Accounts.** Stop root from logging in through SSH, and check the file before using it.
+
+   ```bash
+   echo 'PermitRootLogin no' | sudo tee /etc/ssh/sshd_config.d/10-lab.conf
+   sudo sshd -t && sudo systemctl restart ssh
+   sudo sshd -T | grep -i permitrootlogin
+   ```
+
+7. **[target]** **Antivirus.** Install ClamAV and set a daily scan of the web folder at 02:00.
+
+   ```bash
+   sudo apt install -y clamav
+   echo '0 2 * * * root clamscan -r --infected --log=/var/log/clamscan-web.log /var/www' | sudo tee /etc/cron.d/clamscan-web
+   sudo clamscan -r --infected /var/www
+   ```
+
+   **Cron** is the Linux scheduler. The five fields are minute, hour, day, month and weekday. If the scan finds no database, run the `freshclam` step from Experiment 2.
+
+8. **[target]** **Firewall and segmentation.** The deny rule for the wireless zone comes first, because the first matching rule wins.
+
+   ```bash
+   sudo apt install -y ufw
+   sudo ufw --force reset
+   sudo ufw default deny incoming
+   sudo ufw default allow outgoing
+   sudo ufw deny from 192.168.57.0/24 comment 'Wireless zone'
+   sudo ufw allow from 192.168.56.10 to any port 22 proto tcp comment 'Admin SSH'
+   sudo ufw allow from 192.168.56.0/24 to any port 80 proto tcp comment 'Web for lab'
+   sudo ufw logging low
+   sudo ufw enable
+   ```
+
+9. **Wireless.** Bring back the access point from Experiments 10 and 11 with WPA2 or WPA3, a passphrase of at least 16 characters, WPS off, and the MAC allowlist as an extra layer. Keep it on its own subnet, `192.168.57.0/24`, with no route to the server zone.
+
+#### Verify
+
+10. **[target]** Save this script as `~/check.sh`. It only reads settings and changes nothing.
+
+    ```bash
+    cat > ~/check.sh <<'EOF'
+    #!/bin/bash
+    # Read-only hardening check for Experiment 12. Run with sudo.
+    check() {   # check "description" command...
+      local name=$1; shift
+      if "$@" > /dev/null 2>&1; then echo "PASS  $name"; else echo "FAIL  $name"; fi
+    }
+    has() { "${@:2}" 2>/dev/null | grep -qi -- "$1"; }   # has "text" command...
+
+    check "Firewall is active"           has "Status: active" ufw status
+    check "Default policy denies input"  has "deny (incoming)" ufw status verbose
+    check "Firewall logging is on"       has "Logging: on" ufw status verbose
+    check "Wireless zone is denied"      has "DENY.*192.168.57.0/24" ufw status
+    check "SSH root login is disabled"   has "permitrootlogin no" sshd -T
+    check "Automatic updates are on"     has 'Unattended-Upgrade "1"' apt-config dump
+    check "ClamAV is installed"          clamscan --version
+    check "Daily scan is scheduled"      test -s /etc/cron.d/clamscan-web
+    check "No restart is waiting"        test ! -e /var/run/reboot-required
+    EOF
+    sudo bash ~/check.sh
+    ```
+
+11. **[workstation]** Test from outside, and compare with step 3.
+
+    ```bash
+    sudo nmap -p- -oN ~/evidence/exp12-after.txt 192.168.56.20
+    curl --max-time 8 http://192.168.56.20
+    ssh -o ConnectTimeout=5 student@192.168.56.20 exit; echo "SSH exit code: $?"
+    ```
+
+12. **[host]** Test from a machine that may use the web page but not SSH.
+
+    ```bash
+    curl --max-time 8 http://192.168.56.20
+    ssh -o ConnectTimeout=5 student@192.168.56.20
+    ```
+
+13. Complete the verification checklist in section 4. Mark an item **Pass** only if you have evidence for it.
+
+14. Clean up by undoing the changes from this and earlier experiments, or keep the hardened state if your instructor asks.
+
+| If this happens | Do this |
+|---|---|
+| You are locked out of SSH | Use the target's own keyboard and check the rule's address |
+| `sshd -t` prints an error | The new line has a mistake. Correct the file. The old settings stay active until the restart |
+| A check says `FAIL` | Read the command on that line of the script and run it by hand to see why |
+| The full scan with `-p-` is slow after hardening | This is expected. Blocked ports do not reply, so Nmap has to wait |
+
+### 4. Sample Input & Expected Outputs
+
+**Step 10**
+
+```text
+$ sudo bash ~/check.sh
+PASS  Firewall is active
+PASS  Default policy denies input
+PASS  Firewall logging is on
+PASS  Wireless zone is denied
+PASS  SSH root login is disabled
+PASS  Automatic updates are on
+PASS  ClamAV is installed
+PASS  Daily scan is scheduled
+PASS  No restart is waiting
+```
+
+**Step 11**
+
+```text
+$ sudo nmap -p- 192.168.56.20
+[...]
+Not shown: 65533 filtered tcp ports (no-response)
+PORT   STATE SERVICE
+22/tcp open  ssh
+80/tcp open  http
+```
+
+Before hardening, the other ports were `closed`. Now they are `filtered`.
+
+**Verification checklist**
+
+| # | Control | Test | Expected | Actual | Pass? | Evidence |
+|:--:|---|---|---|---|:--:|---|
+| 1 | Segmentation | Client on `192.168.57.0/24` tries the target | No connection | | | |
+| 2 | Patching | `apt list --upgradable` | Empty, or explained | | | |
+| 3 | Antivirus | EICAR test file (Exp 2) | `FOUND` | | | |
+| 4 | Firewall: allowed | `curl` from the workstation and host | Page shown | | | |
+| 5 | Firewall: blocked | SSH from the host | Times out | | | |
+| 6 | Firewall log | `UFW BLOCK` line for test 5 | `SRC=192.168.56.1` | | | |
+| 7 | Accounts | `sudo sshd -T` | `permitrootlogin no` | | | |
+| 8 | Wireless | `SECURITY` value of the AP | `WPA2` or `WPA3` | | | |
+| 9 | MAC filter | Unlisted client | Refused | | | |
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** A small network was planned with management, server and wireless zones, and patching, account, antivirus, firewall and wireless controls were configured on it. The check script reported 9 of 9 items as `PASS`. From outside, only ports 22 and 80 were open, and SSH worked from `192.168.56.10` but timed out from `192.168.56.1`, with a matching `UFW BLOCK` line in the log. The aim was met, because every control had its own test and evidence. The web server still uses HTTP without encryption, so adding HTTPS is the most important remaining improvement.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for every row of the verification checklist
+- [ ] **Key artifact:** the check script's output and the scans before and after
+- [ ] **Deviation or limitation:** every `FAIL` or untested control, with its reason
+- [ ] The one weakness you would fix next, and why

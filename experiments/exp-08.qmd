@@ -1,0 +1,238 @@
+---
+title: "Exp 08 · Traffic analysis with Wireshark"
+wave: 3
+periods: 4
+---
+
+{{< expcard >}}
+
+{{< include /_includes/scope.md >}}
+
+::: {.callout-important title="Capture only on the lab network"}
+A capture can contain other people's private messages. Capture only on your lab interface. The examples call it `enp0s8`; find your own name as in Experiment 1, or run `tshark -D`. Never capture on college or public Wi-Fi.
+:::
+
+## Part A: Pre-Lab Tutorial & Warmup {.prelab}
+
+A **packet** is one small piece of a network message. **Wireshark** records the packets passing through a network connection and explains each one. It is called a **packet analyser**. `tshark` is the same tool for the terminal.
+
+It only **watches**. It does not change or block anything.
+
+**Layers.** Each packet is wrapped like a letter inside several envelopes. Wireshark opens them one by one:
+
+| Layer | Example | Tells you |
+|---|---|---|
+| Link | Ethernet | The hardware (MAC) addresses |
+| Network | IP | The source and destination addresses |
+| Transport | TCP, UDP | The port numbers |
+| Application | HTTP, DNS, SSH | What is being said |
+
+**Two kinds of filter.** Beginners often mix these up, because their spelling is different:
+
+| | Capture filter | Display filter |
+|---|---|---|
+| **Decides** | What is *recorded* | What is *shown* |
+| **When** | Before you start | At any time afterwards |
+| **Can you undo it?** | No, unrecorded packets are lost | Yes |
+| **In `tshark`** | `-f` | `-Y` |
+| **Web traffic** | `tcp port 80` | `tcp.port == 80` or `http` |
+| **One machine** | `host 192.168.56.20` | `ip.addr == 192.168.56.20` |
+
+**Clear text and encryption.** HTTP sends everything as readable text. SSH and HTTPS **encrypt** it, so that only the two ends can read it. A capture still shows *who* is talking and *how much*, but not *what* they say.
+
+**Protocol triage** means taking a first quick look at a capture: which protocols, which machines, how much of each, and what looks unusual.
+
+### Command cheat sheet
+
+| Task | Command or display filter |
+|---|---|
+| List interfaces | `tshark -D` |
+| Capture to a file for 60 seconds | `tshark -i enp0s8 -a duration:60 -w FILE` |
+| Read a file | `tshark -r FILE` |
+| Count protocols | `tshark -r FILE -q -z io,phs` |
+| List conversations | `tshark -r FILE -q -z conv,tcp` |
+| New connections only | `tcp.flags.syn == 1 && tcp.flags.ack == 0` |
+| Web requests / replies | `http.request` / `http.response` |
+| Ping / ARP | `icmp` / `arp` |
+
+### Safe practice
+
+Capture four pings to your own machine. `lo` is the loopback interface, so nothing leaves the computer. You need steps 1 and 2 of the procedure first.
+
+```bash
+tshark -i lo -f icmp -c 4 &
+sleep 2; ping -c 2 127.0.0.1
+```
+
+- `tshark -i lo -f icmp -c 4 &` — captures 4 ICMP (ping) packets on the loopback interface `lo`, running in the background (`&`).
+- `sleep 2; ping -c 2 127.0.0.1` — waits 2 seconds, then sends 2 pings to your own machine for the capture to record.
+
+### Quick self-check
+
+1. You set the capture filter `tcp port 80` and later want to see the pings. Can you?
+2. Which display filter shows only traffic to or from `192.168.56.20`?
+3. What can someone learn from a capture of an SSH session?
+
+::: {.callout-note collapse="true" title="Answers"}
+1. No. The pings were never recorded.
+2. `ip.addr == 192.168.56.20`
+3. Which machines talked, when, for how long and how much. Not the commands or the password.
+:::
+
+## Part B: Lab Manual Record {.record}
+
+{{< include /_includes/record-note.md >}}
+
+### 1. Experiment Title
+
+**Experiment 8: Network traffic capture and analysis using Wireshark and tshark**
+
+### 2. Aim
+
+To capture traffic between two lab machines, isolate protocols using capture and display filters, and demonstrate the difference between unencrypted (HTTP) and encrypted (SSH) communication.
+
+### 3. Procedure
+
+All steps are on the **[workstation]**. The target must be running its web and SSH servers.
+
+1. Install the tools. When asked whether non-superusers should be able to capture packets, choose **Yes**.
+
+   ```bash
+   sudo apt update
+   sudo apt install -y wireshark tshark
+   sudo usermod -aG wireshark "$USER"
+   ```
+
+2. **Log out and log in again**, so that the new group takes effect. Then check:
+
+   ```bash
+   id -nG | grep -w wireshark
+   tshark -D
+   ```
+
+3. Open **terminal 1** and start a 60-second capture that records only the target's traffic. Replace `enp0s8` with your own lab interface in every capture command below.
+
+   ```bash
+   mkdir -p ~/evidence
+   tshark -i enp0s8 -f 'host 192.168.56.20' -a duration:60 -w ~/evidence/exp08.pcapng
+   ```
+
+4. Within the 60 seconds, create some traffic from **terminal 2**. The first command makes the computer forget the target's MAC address, so that it has to ask again.
+
+   ```bash
+   sudo ip neigh flush dev enp0s8
+   ping -c 4 192.168.56.20
+   curl 'http://192.168.56.20/?user=demo&note=lab-only'
+   curl http://192.168.56.20/missing-page
+   ssh student@192.168.56.20 exit
+   ```
+
+   Replace `student` with your account on the target.
+
+5. Do a protocol triage of the file.
+
+   ```bash
+   cd ~/evidence
+   tshark -r exp08.pcapng -q -z io,phs
+   tshark -r exp08.pcapng -q -z conv,tcp
+   ```
+
+6. Look at one protocol at a time.
+
+   ```bash
+   tshark -r exp08.pcapng -Y arp
+   tshark -r exp08.pcapng -Y icmp
+   tshark -r exp08.pcapng -Y http
+   ```
+
+7. Find the three-way handshake of the first TCP connection.
+
+   ```bash
+   tshark -r exp08.pcapng -Y 'tcp.stream == 0' | head -n 3
+   ```
+
+8. Pick out the request text, which was sent without encryption.
+
+   ```bash
+   tshark -r exp08.pcapng -Y http.request -T fields -e ip.src -e ip.dst -e http.request.method -e http.request.uri
+   ```
+
+9. Compare it with SSH. Find the number of the SSH stream, then follow it.
+
+   ```bash
+   tshark -r exp08.pcapng -Y ssh | head -n 6
+   n=$(tshark -r exp08.pcapng -Y ssh -T fields -e tcp.stream | head -n 1)
+   tshark -r exp08.pcapng -q -z "follow,tcp,ascii,$n" | head -n 30
+   ```
+
+10. Open the same file in the Wireshark window. Type `http` in the display filter bar, right-click a packet and choose **Follow → TCP Stream** (in some versions, **HTTP Stream**). Take a labelled screenshot.
+
+    ```bash
+    wireshark ~/evidence/exp08.pcapng &
+    ```
+
+| If this happens | Do this |
+|---|---|
+| *You don't have permission to capture on that device* | You have not logged out since step 1. If it continues, run `sudo dpkg-reconfigure wireshark-common` and choose *Yes* |
+| The capture has 0 packets | Wrong interface. Use the one that has `192.168.56.10` |
+| No ARP packets | The address was already known. Repeat the `flush` command while capturing |
+| The filter bar turns red | The display filter is misspelt. Check for capture-filter spelling |
+
+### 4. Sample Input & Expected Outputs
+
+| Step | Input | Expected output |
+|:--:|---|---|
+| 5 | `-z io,phs` | A tree with `arp`, `icmp`, `tcp`, `http` and `ssh` |
+| 6 | `-Y arp` | "Who has 192.168.56.20?" and its reply |
+| 6 | `-Y icmp` | 4 requests and 4 replies |
+| 6 | `-Y http` | Replies `200 OK` and `404 Not Found` |
+| 7 | `-Y 'tcp.stream == 0'` | `[SYN]`, `[SYN, ACK]`, `[ACK]` |
+| 8 | `-e http.request.uri` | `/?user=demo&note=lab-only` is readable |
+| 9 | `follow,tcp,ascii` | A readable version line, then unreadable characters |
+
+**Steps 6 and 7** (shortened)
+
+```text
+    1 0.000000 08:00:27:3a:5b:10 → Broadcast         ARP  42 Who has 192.168.56.20? Tell 192.168.56.10
+    2 0.000412 08:00:27:4e:11:20 → 08:00:27:3a:5b:10 ARP  60 192.168.56.20 is at 08:00:27:4e:11:20
+    3 0.000431 192.168.56.10 → 192.168.56.20 ICMP 98 Echo (ping) request  id=0x0004, seq=1/256, ttl=64
+    4 0.000809 192.168.56.20 → 192.168.56.10 ICMP 98 Echo (ping) reply    id=0x0004, seq=1/256, ttl=64
+
+   11 5.214300 192.168.56.10 → 192.168.56.20 TCP  74 47812 → 80 [SYN] Seq=0 Win=64240
+   12 5.214702 192.168.56.20 → 192.168.56.10 TCP  74 80 → 47812 [SYN, ACK] Seq=0 Ack=1 Win=65160
+   13 5.214731 192.168.56.10 → 192.168.56.20 TCP  66 47812 → 80 [ACK] Seq=1 Ack=1 Win=64256
+```
+
+**Step 8**
+
+```text
+192.168.56.10   192.168.56.20   GET   /?user=demo&note=lab-only
+192.168.56.10   192.168.56.20   GET   /missing-page
+```
+
+**Step 9**
+
+```text
+SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.5
+...........N..x...G.....sntrup761x25519-sha512@openssh.com,curve25519-sha256[...]
+.....$.k.[..9..u.P...?..&....L..                    <- encrypted from here on
+```
+
+**Triage table to complete in your manual**
+
+| Protocol | Packets | Between which machines | Readable content? | Normal or unusual? |
+|---|---|---|:--:|---|
+| | | | | |
+
+{{< include /_includes/actual-output.md >}}
+
+### 5. Result
+
+**Model result.** Traffic between `192.168.56.10` and `192.168.56.20` was captured for 60 seconds, and ARP, ICMP, HTTP and SSH packets were separated using display filters. The three-way handshake (`SYN`, `SYN, ACK`, `ACK`) was identified in the first TCP connection. The text `user=demo&note=lab-only` could be read directly in the HTTP request, while the SSH session showed only its version line and key exchange before becoming unreadable. All checks passed and show why logins must not use HTTP. The capture filter recorded only the target's traffic, so other activity on the network was not seen.
+
+**Your Result Checklist**
+
+- [ ] **Pass or fail** for each of: capture, filters, handshake, HTTP and SSH comparison
+- [ ] **Key artifact:** the readable HTTP text and the capture file name
+- [ ] **Deviation or limitation:** for example, missing ARP packets or what the capture filter left out
+- [ ] The screenshot contains lab traffic only
