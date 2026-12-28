@@ -1,1 +1,1 @@
-Sitemap: https://ognizon.github.io/eh_lab/sitemap.xml
+Sitemap: https://tech4alltraining@github.com/tech4alltraining/eh_lab.git/sitemap.xml
